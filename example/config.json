@@ -1,0 +1,15 @@
+{
+   "owner": "6285xxxxxxxx",
+   "owner_name": "Your Name",
+   "database": "data",
+   "limit": 15,
+   "prefixes": [".", "#", "!", "/"],
+   "header": "Zirconium",
+   "footer": "© Zirconium",
+   "debug": false,
+   "pairing": {
+      "state": true,
+      "number": "6285xxxxxxxx",
+      "code": "ZIRCON01"
+   }
+}
