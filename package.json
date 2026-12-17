@@ -1,6 +1,6 @@
 {
   "name": "@zirconiumx/zirconium",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Lightweight, plugin-first WhatsApp bot library built on top of Baileys.",
   "repository": {
     "type": "git",
