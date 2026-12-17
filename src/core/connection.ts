@@ -3,6 +3,7 @@ import { pino, type Logger } from 'pino'
 import type {
    ConnectionState,
    Contact,
+   ReconnectContext,
    UserFacingSocketConfig,
    WABrowserDescription,
    WASocket
@@ -53,6 +54,29 @@ export function connectionAction(
 }
 
 /**
+ * Reconnect policy handed to Baileys. Returns the delay before the next attempt,
+ * or false to stay disconnected. Baileys reuses the same socket, keeping caches.
+ */
+export function reconnectDelay(
+   context: ReconnectContext,
+   reasons: typeof import('baileys').DisconnectReason
+): number | false {
+   if (context.initiatedBy === 'local') return false
+   switch (connectionAction(context.statusCode, reasons)) {
+      case 'reconnect-now':
+         return 0
+      case 'clear-session':
+      case 'stop':
+         return false
+      default: {
+         const attempt = Math.max(context.attempt ?? 1, 1)
+         const backoff = Math.min(MAX_RECONNECT_DELAY, 1000 * 2 ** Math.min(attempt - 1, 5))
+         return backoff + Math.floor(Math.random() * 250)
+      }
+   }
+}
+
+/**
  * Owns the Baileys socket lifecycle: connecting, reconnecting, pairing and shutdown.
  */
 export class Connection extends EventEmitter {
@@ -67,8 +91,6 @@ export class Connection extends EventEmitter {
    connecting = false
    stopped = false
    pairingRequested = false
-   reconnectAttempts = 0
-   reconnectTimer?: NodeJS.Timeout
 
    constructor(options: ConnectionOpts, socketOptions: ClientSocketOptions = {}) {
       super()
@@ -80,7 +102,9 @@ export class Connection extends EventEmitter {
    }
 
    /**
-    * (Re)create the Baileys socket.
+    * Create the Baileys socket (once) and connect it. Baileys owns reconnection
+    * from here on through the reconnect policy; the same socket and its caches
+    * are reused across attempts.
     */
    async connect(): Promise<void> {
       if (this.connecting) return
@@ -88,32 +112,37 @@ export class Connection extends EventEmitter {
       try {
          const engine = (this.engine ??= resolveEngine(this.options.engines))
          this.session ??= await createSession(engine, this.options.create_session)
-         const auth = {
-            creds: this.session.state.creds,
-            keys: engine.makeCacheableSignalKeyStore
-               ? engine.makeCacheableSignalKeyStore(this.session.state.keys, this.logger)
-               : this.session.state.keys
-         }
-         const version =
-            this.socketOptions.version ??
-            (engine.fetchLatestBaileysVersion
-               ? (await engine.fetchLatestBaileysVersion().catch(() => undefined))?.version
-               : undefined)
-         const browser = this.resolveBrowser()
-         this.pairingRequested = false
          this.stopped = false
-         this.sock = engine.makeWASocket({
-            ...this.socketOptions,
-            ...(version ? { version } : {}),
-            ...(browser ? { browser } : {}),
-            ...(this.options.online !== undefined
-               ? { markOnlineOnConnect: this.options.online }
-               : {}),
-            auth,
-            logger: this.logger
-         })
-         this.attach()
-         this.emit('connect')
+         if (!this.sock) {
+            const auth = {
+               creds: this.session.state.creds,
+               keys: engine.makeCacheableSignalKeyStore
+                  ? engine.makeCacheableSignalKeyStore(this.session.state.keys, this.logger)
+                  : this.session.state.keys
+            }
+            const version =
+               this.socketOptions.version ??
+               (engine.fetchLatestBaileysVersion
+                  ? (await engine.fetchLatestBaileysVersion().catch(() => undefined))?.version
+                  : undefined)
+            const browser = this.resolveBrowser()
+            this.pairingRequested = false
+            this.sock = engine.makeWASocket({
+               ...this.socketOptions,
+               ...(version ? { version } : {}),
+               ...(browser ? { browser } : {}),
+               ...(this.options.online !== undefined
+                  ? { markOnlineOnConnect: this.options.online }
+                  : {}),
+               autoConnect: false,
+               reconnect: context => reconnectDelay(context, engine.DisconnectReason),
+               auth,
+               logger: this.logger
+            })
+            this.attach()
+            this.emit('connect')
+         }
+         await this.sock.connect()
       } finally {
          this.connecting = false
       }
@@ -139,7 +168,6 @@ export class Connection extends EventEmitter {
     */
    async logout(): Promise<void> {
       this.stopped = true
-      this.clearReconnect()
       try {
          await this.sock?.logout()
       } finally {
@@ -150,14 +178,14 @@ export class Connection extends EventEmitter {
    }
 
    /**
-    * Close the socket without logging out, keeping the session for later.
+    * Disconnect without logging out, keeping the session for later.
     */
    close(): void {
       this.stopped = true
-      this.clearReconnect()
-      this.sock?.end(undefined)
+      const sock = this.sock
       this.sock = undefined
       this.ready = false
+      void sock?.disconnect().catch(error => this.reportError(error))
    }
 
    attach(): void {
@@ -187,7 +215,6 @@ export class Connection extends EventEmitter {
 
       if (connection === 'open') {
          this.ready = true
-         this.reconnectAttempts = 0
          this.user = this.sock?.user
          if (this.options.online) await this.sock?.sendPresenceUpdate('available')
          this.emit('ready')
@@ -206,54 +233,28 @@ export class Connection extends EventEmitter {
       const reasons = this.engine?.DisconnectReason
       const action = reasons ? connectionAction(statusCode, reasons) : 'reconnect'
 
-      switch (action) {
-         case 'reconnect-now':
-            this.clearReconnect()
-            this.scheduleReconnect(0)
-            return
-         case 'clear-session':
-            this.clearReconnect()
-            this.stopped = true
-            await this.session?.store.clear()
-            this.reportError(
-               new ZirconiumError('Session logged out. Pair the device again.', 'LOGGED_OUT')
-            )
-            return
-         case 'stop': {
-            this.clearReconnect()
-            this.stopped = true
-            const replaced = reasons !== undefined && statusCode === reasons.connectionReplaced
-            this.reportError(
-               replaced
-                  ? new ZirconiumError(
-                       'Connection replaced: another client is using this session.',
-                       'CONNECTION_REPLACED'
-                    )
-                  : new ZirconiumError(
-                       'Connection rejected by WhatsApp. Reconnecting will not help; pair the device again.',
-                       'CONNECTION_REJECTED'
-                    )
-            )
-            return
-         }
-         case 'reconnect':
-            this.scheduleReconnect()
+      if (action === 'clear-session') {
+         this.stopped = true
+         await this.session?.store.clear()
+         this.reportError(
+            new ZirconiumError('Session logged out. Pair the device again.', 'LOGGED_OUT')
+         )
+      } else if (action === 'stop') {
+         this.stopped = true
+         const replaced = reasons !== undefined && statusCode === reasons.connectionReplaced
+         this.reportError(
+            replaced
+               ? new ZirconiumError(
+                    'Connection replaced: another client is using this session.',
+                    'CONNECTION_REPLACED'
+                 )
+               : new ZirconiumError(
+                    'Connection rejected by WhatsApp. Reconnecting will not help; pair the device again.',
+                    'CONNECTION_REJECTED'
+                 )
+         )
       }
-   }
-
-   scheduleReconnect(delay?: number): void {
-      if (this.reconnectTimer) return
-      const wait = delay ?? Math.min(1000 * 2 ** this.reconnectAttempts, MAX_RECONNECT_DELAY)
-      if (delay === undefined) this.reconnectAttempts++
-      this.reconnectTimer = setTimeout(() => {
-         this.reconnectTimer = undefined
-         void this.connect().catch(error => this.reportError(error))
-      }, wait)
-   }
-
-   clearReconnect(): void {
-      if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
-      this.reconnectTimer = undefined
+      // 'reconnect' and 'reconnect-now' are handled by the socket reconnect policy.
    }
 
    async requestPairing(): Promise<void> {

@@ -495,14 +495,19 @@ namespace Utils {
 constructor
   ├─ resolve engine from opts.engines
   ├─ createSession(...)                     // auth state
-  ├─ makeWASocket({ auth, ...baileysOpts })
-  ├─ attach Baileys events
-  ├─ pairing.state ? requestPairingCode() : wait for QR
-  ├─ connection.update → 'ready' | reconnect
-  └─ loadPlugins(plugsdir)
-```
+  ├─ makeWASocket({ autoConnect: false, reconnect: policy, auth, ... })
+  ├─ attach Baileys events + plugins
+  ├─ sock.connect()
+  ├─ pairing.state ? requestPairingCode() on the first QR : emit QR
+  └─ connection.update → 'ready'
 
-Reconnection uses exponential backoff capped at 30 seconds. `DisconnectReason.loggedOut` clears the session and stops the loop.
+Baileys owns reconnection: the same socket (and its caches) is reused across
+attempts. The reconnect policy maps WhatsApp status codes: 515
+(`restartRequired`) reconnects immediately, 401 (`loggedOut`) invalidates the
+session, 440/403/411 are terminal, and everything else backs off exponentially
+(capped at 30 seconds, with jitter). Zirconium only performs the side effects
+(clearing the session, reporting errors).
+```
 
 ### 6.2 Serializer pipeline
 

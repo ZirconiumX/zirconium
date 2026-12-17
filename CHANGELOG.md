@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Adopted Baileys' modern connection lifecycle (`autoConnect: false`, `sock.connect()`, socket-owned reconnect policy) instead of recreating the socket manually: caches survive reconnects, `515` reconnects immediately and terminal codes stop the loop
+- Zirconium now only performs connection side effects (clearing the session on `401`, reporting `440/403/411` errors)
+- Documented the lifecycle in `DESIGN.md`
+
 ## 0.3.1
 
 - Added optional `listIds` to `SessionStore` and every adapter, forwarded to Baileys so stored `message-secret` records can be cleaned up
