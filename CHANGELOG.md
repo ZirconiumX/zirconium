@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0
+
+- `sendFile` gained a `stream` option that hands path/URL media to Baileys without buffering the whole file
+- Added integration tests for the MongoDB, Redis, PostgreSQL and MySQL session stores, run in CI with service containers
+- Added behavioral `Connection` tests (pairing, ready, 401/440/403/515 side effects)
+- Fixed the MySQL `LIKE ... ESCAPE` literal
+- Coverage raised from ~63% to ~69% statements; thresholds raised to 68/65/58/70
+- Added the database drivers as dev dependencies
+
 ## 0.7.0
 
 - Added Biome lint and format checks to CI and `prepublishOnly`

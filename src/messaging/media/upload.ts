@@ -1,7 +1,8 @@
+import { open } from 'node:fs/promises'
 import type { AnyMessageContent, WAMessage, WASocket } from 'baileys'
 import { fileTypeFromBuffer } from 'file-type'
 import { ZirconiumError } from '../../core/errors.js'
-import { getBuffer, mimeOf } from '../../core/utils.js'
+import { getBuffer, isUrl, mimeOf } from '../../core/utils.js'
 import { type QuotedLike, quotedOf } from '../quote.js'
 import { toJpeg, toVoiceNote, withAudioCover } from './ffmpeg.js'
 
@@ -20,12 +21,74 @@ export interface SendFileOptions {
    thumbnail?: string | Buffer
    /** Best effort: send a video as a live photo (a still frame plus the motion video). Requires a video source. */
    photo_live?: boolean
+   /**
+    * Stream path and URL sources through Baileys instead of buffering them.
+    * Buffer sources and conversions (ptt, APIC, photo_live, thumbnail) still buffer.
+    */
+   stream?: boolean
 }
 
 async function thumbnailToJpeg(source: string | Buffer): Promise<Buffer> {
    const buffer = await getBuffer(source)
    const mime = await mimeOf(buffer)
    return mime === 'image/jpeg' ? buffer : toJpeg(buffer)
+}
+
+const SNIFF_LENGTH = 4096
+
+/** Read at most `length` bytes from a response body, then cancel the rest. */
+async function readHead(response: Response, length = SNIFF_LENGTH): Promise<Buffer> {
+   if (!response.body) return Buffer.alloc(0)
+   const reader = response.body.getReader()
+   const chunks: Uint8Array[] = []
+   let total = 0
+   try {
+      while (total < length) {
+         const { done, value } = await reader.read()
+         if (done || !value) break
+         const chunk = value.subarray(0, length - total)
+         chunks.push(chunk)
+         total += chunk.length
+         if (chunk.length < value.length) break
+      }
+   } finally {
+      await reader.cancel().catch(() => {})
+   }
+   return Buffer.concat(chunks)
+}
+
+function contentTypeOf(response: Response): string | undefined {
+   return response.headers.get('content-type')?.split(';')[0]?.trim() || undefined
+}
+
+/**
+ * Detect the MIME type from the first bytes of a source without downloading or
+ * reading the whole thing: URLs are fetched with a range request and local
+ * paths are read through a file handle.
+ */
+async function sniffMime(source: string | Buffer): Promise<string | undefined> {
+   if (Buffer.isBuffer(source)) return (await fileTypeFromBuffer(source))?.mime
+   if (isUrl(source)) {
+      try {
+         const response = await fetch(source, { headers: { Range: `bytes=0-${SNIFF_LENGTH - 1}` } })
+         if (!response.ok) throw new Error(`Failed to fetch ${source}: ${response.status}`)
+         const head = await readHead(response)
+         return (await fileTypeFromBuffer(head))?.mime ?? contentTypeOf(response)
+      } catch {
+         const response = await fetch(source)
+         const type = contentTypeOf(response)
+         if (response.body) await response.body.cancel().catch(() => {})
+         return type
+      }
+   }
+   const handle = await open(source, 'r')
+   try {
+      const buffer = Buffer.alloc(SNIFF_LENGTH)
+      const { bytesRead } = await handle.read(buffer, 0, SNIFF_LENGTH, 0)
+      return (await fileTypeFromBuffer(buffer.subarray(0, bytesRead)))?.mime
+   } finally {
+      await handle.close()
+   }
 }
 
 /**
@@ -41,13 +104,65 @@ export async function sendFile(
    m?: QuotedLike,
    options: SendFileOptions = {}
 ): Promise<WAMessage | undefined> {
+   const quoted = quotedOf(m)
+   const sendOptions = quoted ? { quoted } : {}
+   const viewOnce = options.viewOnce ? { viewOnce: true } : {}
+
+   if (
+      options.stream === true &&
+      typeof source === 'string' &&
+      !options.ptt &&
+      !options.APIC &&
+      !options.photo_live &&
+      !options.thumbnail
+   ) {
+      const mimetype = options.mimetype ?? (await sniffMime(source)) ?? 'application/octet-stream'
+      const name = filename || 'file.bin'
+      const media = { url: source }
+      if (!options.document && mimetype.startsWith('image/')) {
+         return sock.sendMessage(
+            chat,
+            { image: media, caption, ...viewOnce } as unknown as AnyMessageContent,
+            sendOptions
+         )
+      }
+      if (!options.document && mimetype.startsWith('video/')) {
+         return sock.sendMessage(
+            chat,
+            {
+               video: media,
+               caption,
+               gifPlayback: options.gifPlayback,
+               seconds: options.seconds,
+               ...viewOnce
+            } as unknown as AnyMessageContent,
+            sendOptions
+         )
+      }
+      if (!options.document && mimetype.startsWith('audio/')) {
+         return sock.sendMessage(
+            chat,
+            { audio: media, ptt: false, mimetype, seconds: options.seconds, ...viewOnce },
+            sendOptions
+         )
+      }
+      return sock.sendMessage(
+         chat,
+         {
+            document: media,
+            mimetype,
+            fileName: name,
+            caption,
+            ...viewOnce
+         } as unknown as AnyMessageContent,
+         sendOptions
+      )
+   }
+
    const buffer = await getBuffer(source)
    const detected = await fileTypeFromBuffer(buffer)
    const mimetype = options.mimetype ?? detected?.mime ?? 'application/octet-stream'
    const name = filename || `file.${detected?.ext ?? 'bin'}`
-   const quoted = quotedOf(m)
-   const sendOptions = quoted ? { quoted } : {}
-   const viewOnce = options.viewOnce ? { viewOnce: true } : {}
    const thumbnail = options.thumbnail ? await thumbnailToJpeg(options.thumbnail) : undefined
    // Baileys types jpegThumbnail as a string, but WhatsApp expects the raw JPEG bytes.
    const thumb = thumbnail ? { jpegThumbnail: thumbnail } : {}

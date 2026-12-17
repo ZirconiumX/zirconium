@@ -7,10 +7,10 @@ export default defineConfig({
          reporter: ['text', 'html'],
          include: ['src/**/*.ts'],
          thresholds: {
-            statements: 60,
-            branches: 56,
-            functions: 55,
-            lines: 61
+            statements: 68,
+            branches: 65,
+            functions: 58,
+            lines: 70
          }
       }
    }
