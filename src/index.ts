@@ -12,7 +12,7 @@ export { MySqlSessionStore } from './session/mysql.js'
 export { PostgresSessionStore } from './session/postgres.js'
 export { RedisSessionStore } from './session/redis.js'
 export { SqliteSessionStore } from './session/sqlite.js'
-export { attachEvents } from './events.js'
+export { attachEvents } from './message/events.js'
 export { serializeMessage } from './message/serialize.js'
 export type { SerializeOptions } from './message/serialize.js'
 export { loadPlugins } from './plugins/loader.js'
@@ -28,19 +28,19 @@ export type {
    ProgressOptions,
    QuotedLike,
    TextOptions
-} from './helpers/text.js'
-export type { SendFileOptions } from './helpers/media.js'
-export type { SendStickerOptions } from './helpers/sticker.js'
-export type { ContactInfo, OrgInfo } from './helpers/contact.js'
-export type { GroupStatusContent, GroupStatusOptions } from './helpers/group.js'
+} from './messaging/text.js'
+export type { SendFileOptions } from './messaging/media/index.js'
+export type { SendStickerOptions } from './messaging/sticker.js'
+export type { ContactInfo, OrgInfo } from './messaging/contact.js'
+export type { GroupStatusContent, GroupStatusOptions } from './messaging/group.js'
 export type {
    CarouselCard,
    IAMessageOptions,
    RawButton,
    ReplyButtonOptions
-} from './helpers/interactive.js'
-export type { MetaOptions, MetaPost, MetaProduct, MetaReel, MetaSection } from './helpers/meta.js'
-export type { PollOption, PollOptions, PollResult } from './helpers/poll.js'
+} from './messaging/interactive/index.js'
+export type { MetaOptions, MetaPost, MetaProduct, MetaReel, MetaSection } from './messaging/meta.js'
+export type { PollOption, PollOptions, PollResult } from './messaging/poll.js'
 
 export type { Engine } from './core/engine.js'
 export type {

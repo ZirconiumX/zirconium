@@ -1,7 +1,7 @@
 import { fileTypeFromBuffer } from 'file-type'
 import type { WAMessage, WASocket } from 'baileys'
 import { getBuffer } from '../core/utils.js'
-import { addStickerMetadata, toSticker } from './media.js'
+import { addStickerMetadata, toSticker } from './media/index.js'
 import { quotedOf, type QuotedLike } from './quote.js'
 
 export interface SendStickerOptions {

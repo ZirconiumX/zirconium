@@ -9,10 +9,10 @@ import type {
    WAMessageKey,
    WASocket
 } from 'baileys'
-import { attachEvents } from '../events.js'
-import { sendContact as sendContactHelper, type ContactInfo, type OrgInfo } from '../helpers/contact.js'
-import { copyNForward as copyNForwardHelper } from '../helpers/forward.js'
-import { groupStatus as groupStatusHelper, type GroupStatusContent, type GroupStatusOptions } from '../helpers/group.js'
+import { attachEvents } from '../message/events.js'
+import { sendContact as sendContactHelper, type ContactInfo, type OrgInfo } from '../messaging/contact.js'
+import { copyNForward as copyNForwardHelper } from '../messaging/forward.js'
+import { groupStatus as groupStatusHelper, type GroupStatusContent, type GroupStatusOptions } from '../messaging/group.js'
 import {
    replyButton as replyButtonHelper,
    sendCarousel as sendCarouselHelper,
@@ -21,17 +21,17 @@ import {
    type IAMessageOptions,
    type RawButton,
    type ReplyButtonOptions
-} from '../helpers/interactive.js'
-import { sendFile as sendFileHelper, sendPtv as sendPtvHelper, type SendFileOptions } from '../helpers/media.js'
-import { sendMetaMsg as sendMetaMsgHelper, type MetaOptions, type MetaSection } from '../helpers/meta.js'
+} from '../messaging/interactive/index.js'
+import { sendFile as sendFileHelper, sendPtv as sendPtvHelper, type SendFileOptions } from '../messaging/media/index.js'
+import { sendMetaMsg as sendMetaMsgHelper, type MetaOptions, type MetaSection } from '../messaging/meta.js'
 import {
    pollResult as pollResultHelper,
    sendPoll as sendPollHelper,
    type PollOptions,
    type PollResult
-} from '../helpers/poll.js'
-import type { QuotedLike } from '../helpers/quote.js'
-import { sendSticker as sendStickerHelper, type SendStickerOptions } from '../helpers/sticker.js'
+} from '../messaging/poll.js'
+import type { QuotedLike } from '../messaging/quote.js'
+import { sendSticker as sendStickerHelper, type SendStickerOptions } from '../messaging/sticker.js'
 import {
    reply as replyHelper,
    sendFromAI as sendFromAIHelper,
@@ -43,7 +43,7 @@ import {
    type ModifyOptions,
    type ProgressOptions,
    type TextOptions
-} from '../helpers/text.js'
+} from '../messaging/text.js'
 import { executePlugins, type LimitStore } from '../plugins/executor.js'
 import { loadPlugins } from '../plugins/loader.js'
 import { PluginRegistry } from '../plugins/registry.js'

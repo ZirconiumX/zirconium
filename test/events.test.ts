@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { pino } from 'pino'
 import { describe, expect, it, vi } from 'vitest'
 import { proto, type WAMessage, type WASocket } from 'baileys'
-import { attachEvents } from '../src/events.js'
+import { attachEvents } from '../src/message/events.js'
 import type { Client } from '../src/core/client.js'
 import type { ConnectionOpts } from '../src/types/options.js'
 

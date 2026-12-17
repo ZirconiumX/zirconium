@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { proto, type WAMessage, type WASocket } from 'baileys'
-import { sendContact } from '../src/helpers/contact.js'
-import { copyNForward } from '../src/helpers/forward.js'
-import { groupStatus } from '../src/helpers/group.js'
-import { replyButton, sendCarousel, sendIAMessage } from '../src/helpers/interactive.js'
-import { sendMetaMsg } from '../src/helpers/meta.js'
-import { pollResult, sendPoll } from '../src/helpers/poll.js'
-import { sendFromAI, sendMessageModifyV2 } from '../src/helpers/text.js'
+import { sendContact } from '../src/messaging/contact.js'
+import { copyNForward } from '../src/messaging/forward.js'
+import { groupStatus } from '../src/messaging/group.js'
+import { replyButton, sendCarousel, sendIAMessage } from '../src/messaging/interactive/index.js'
+import { sendMetaMsg } from '../src/messaging/meta.js'
+import { pollResult, sendPoll } from '../src/messaging/poll.js'
+import { sendFromAI, sendMessageModifyV2 } from '../src/messaging/text.js'
 
 const PNG = Buffer.concat([
    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
