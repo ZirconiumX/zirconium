@@ -37,6 +37,7 @@ exports[`public API > exposes a stable set of plugin entry exports 1`] = `
 [
   "PluginRegistry",
   "executePlugins",
+  "isOwner",
   "loadPlugins",
   "pluginUrl",
 ]
