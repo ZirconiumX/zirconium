@@ -1,4 +1,4 @@
-import { ZirconiumError } from '../errors.js'
+import { ZirconiumError } from '../core/errors.js'
 import type { SessionStore, SessionType } from '../types/session.js'
 
 export interface SessionFactoryOptions {

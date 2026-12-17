@@ -1,24 +1,18 @@
 import { EventEmitter } from 'node:events'
 import { existsSync, watch, type FSWatcher } from 'node:fs'
-import { pino, type Logger } from 'pino'
+import type { Logger } from 'pino'
 import type {
    Contact,
-   ConnectionState,
    LIDMapping,
-   UserFacingSocketConfig,
-   WABrowserDescription,
    WACallEvent,
    WAMessage,
    WAMessageKey,
    WASocket
 } from 'baileys'
-import { Config } from './config.js'
-import { resolveEngine } from './engine.js'
-import { ZirconiumError } from './errors.js'
-import { attachEvents } from './events.js'
-import { sendContact as sendContactHelper, type ContactInfo, type OrgInfo } from './helpers/contact.js'
-import { copyNForward as copyNForwardHelper } from './helpers/forward.js'
-import { groupStatus as groupStatusHelper, type GroupStatusContent, type GroupStatusOptions } from './helpers/group.js'
+import { attachEvents } from '../events.js'
+import { sendContact as sendContactHelper, type ContactInfo, type OrgInfo } from '../helpers/contact.js'
+import { copyNForward as copyNForwardHelper } from '../helpers/forward.js'
+import { groupStatus as groupStatusHelper, type GroupStatusContent, type GroupStatusOptions } from '../helpers/group.js'
 import {
    replyButton as replyButtonHelper,
    sendCarousel as sendCarouselHelper,
@@ -27,17 +21,17 @@ import {
    type IAMessageOptions,
    type RawButton,
    type ReplyButtonOptions
-} from './helpers/interactive.js'
-import { sendFile as sendFileHelper, sendPtv as sendPtvHelper, type SendFileOptions } from './helpers/media.js'
-import { sendMetaMsg as sendMetaMsgHelper, type MetaOptions, type MetaSection } from './helpers/meta.js'
+} from '../helpers/interactive.js'
+import { sendFile as sendFileHelper, sendPtv as sendPtvHelper, type SendFileOptions } from '../helpers/media.js'
+import { sendMetaMsg as sendMetaMsgHelper, type MetaOptions, type MetaSection } from '../helpers/meta.js'
 import {
    pollResult as pollResultHelper,
    sendPoll as sendPollHelper,
    type PollOptions,
    type PollResult
-} from './helpers/poll.js'
-import type { QuotedLike } from './helpers/quote.js'
-import { sendSticker as sendStickerHelper, type SendStickerOptions } from './helpers/sticker.js'
+} from '../helpers/poll.js'
+import type { QuotedLike } from '../helpers/quote.js'
+import { sendSticker as sendStickerHelper, type SendStickerOptions } from '../helpers/sticker.js'
 import {
    reply as replyHelper,
    sendFromAI as sendFromAIHelper,
@@ -49,12 +43,10 @@ import {
    type ModifyOptions,
    type ProgressOptions,
    type TextOptions
-} from './helpers/text.js'
-import { executePlugins, type LimitStore } from './plugins/executor.js'
-import { loadPlugins } from './plugins/loader.js'
-import { PluginRegistry } from './plugins/registry.js'
-import { createSession, type SessionHandle } from './session/index.js'
-import type { Engine } from './types/engine.js'
+} from '../helpers/text.js'
+import { executePlugins, type LimitStore } from '../plugins/executor.js'
+import { loadPlugins } from '../plugins/loader.js'
+import { PluginRegistry } from '../plugins/registry.js'
 import type {
    GroupContext,
    GroupRequestContext,
@@ -62,11 +54,13 @@ import type {
    MessageReceiptContext,
    PollUpdateContext,
    PresenceUpdateContext
-} from './types/events.js'
-import type { MessageContext } from './types/message.js'
-import type { ConnectionOpts } from './types/options.js'
+} from '../types/events.js'
+import type { MessageContext } from '../types/message.js'
+import type { ConnectionOpts } from '../types/options.js'
+import { Config } from './config.js'
+import { Connection, type ClientSocketOptions } from './connection.js'
 
-export type ClientSocketOptions = Partial<Omit<UserFacingSocketConfig, 'auth'>>
+export type { ClientSocketOptions } from './connection.js'
 
 export interface ClientEvents {
    connect: []
@@ -89,28 +83,16 @@ export interface ClientEvents {
    'lid-mapping': [ctx: LIDMapping]
 }
 
-const MAX_RECONNECT_DELAY = 30_000
-
 export class Client extends EventEmitter {
    readonly options: ConnectionOpts
    readonly socketOptions: ClientSocketOptions
+   readonly connection: Connection
    readonly setting: Record<string, unknown>
    readonly context: Record<string, unknown> = {}
-   readonly logger: Logger
    readonly plugins = new PluginRegistry()
    /** Optional limit backend used by plugins with `limit`. */
    limits?: LimitStore
-   sock?: WASocket
-   user?: Contact
-   ready = false
 
-   private engine?: Engine
-   private session?: SessionHandle
-   private connecting = false
-   private stopped = false
-   private pairingRequested = false
-   private reconnectAttempts = 0
-   private reconnectTimer?: NodeJS.Timeout
    private pluginWatcher?: FSWatcher
    private pluginReloadTimer?: NodeJS.Timeout
 
@@ -119,9 +101,8 @@ export class Client extends EventEmitter {
       this.options = options
       this.socketOptions = socketOptions
       this.setting = options.setting ?? {}
-      this.logger =
-         (socketOptions.logger as Logger | undefined) ??
-         pino({ level: options.debug ? 'debug' : 'silent' })
+      this.connection = new Connection(options, socketOptions)
+      this.forward()
       this.on('message', context => {
          void executePlugins(context, {
             client: this,
@@ -135,59 +116,57 @@ export class Client extends EventEmitter {
       void this.connect().catch(error => this.reportError(error))
    }
 
-   /**
-    * (Re)create the Baileys socket. Called automatically by the constructor.
-    */
-   async connect(): Promise<void> {
-      if (this.connecting) return
-      this.connecting = true
-      try {
-         const engine = (this.engine ??= resolveEngine(this.options.engines))
-         this.session ??= await createSession(engine, this.options.create_session)
-         const auth = {
-            creds: this.session.state.creds,
-            keys: engine.makeCacheableSignalKeyStore
-               ? engine.makeCacheableSignalKeyStore(this.session.state.keys, this.logger)
-               : this.session.state.keys
-         }
-         const version =
-            this.socketOptions.version ??
-            (engine.fetchLatestBaileysVersion
-               ? (await engine.fetchLatestBaileysVersion().catch(() => undefined))?.version
-               : undefined)
-         const browser = this.resolveBrowser()
-         this.pairingRequested = false
-         this.stopped = false
-         this.sock = engine.makeWASocket({
-            ...this.socketOptions,
-            ...(version ? { version } : {}),
-            ...(browser ? { browser } : {}),
-            ...(this.options.online !== undefined
-               ? { markOnlineOnConnect: this.options.online }
-               : {}),
-            auth,
-            logger: this.logger
-         })
-         this.attach()
-         this.emit('connect')
-      } finally {
-         this.connecting = false
-      }
+   get sock(): WASocket | undefined {
+      return this.connection.sock
+   }
+
+   get user(): Contact | undefined {
+      return this.connection.user
+   }
+
+   get ready(): boolean {
+      return this.connection.ready
+   }
+
+   get logger(): Logger {
+      return this.connection.logger
    }
 
    /**
     * Raw Baileys socket. Throws when the client is not connected yet.
     */
    get socket(): WASocket {
-      if (!this.sock) throw new ZirconiumError('Client is not connected yet.', 'NOT_CONNECTED')
-      return this.sock
+      return this.connection.socket
    }
 
    /**
     * Raw Baileys event emitter.
     */
    get ev(): WASocket['ev'] {
-      return this.socket.ev
+      return this.connection.ev
+   }
+
+   /**
+    * (Re)create the Baileys socket. Called automatically by the constructor.
+    */
+   connect(): Promise<void> {
+      return this.connection.connect()
+   }
+
+   /**
+    * Log out from WhatsApp and wipe the stored session.
+    */
+   async logout(): Promise<void> {
+      this.stopPluginWatch()
+      await this.connection.logout()
+   }
+
+   /**
+    * Close the socket without logging out, keeping the session for later.
+    */
+   close(): void {
+      this.stopPluginWatch()
+      this.connection.close()
    }
 
    /**
@@ -402,34 +381,6 @@ export class Client extends EventEmitter {
    }
 
    /**
-    * Log out from WhatsApp and wipe the stored session.
-    */
-   async logout(): Promise<void> {
-      this.stopped = true
-      this.clearReconnect()
-      this.stopPluginWatch()
-      try {
-         await this.sock?.logout()
-      } finally {
-         await this.session?.store.clear()
-         this.sock = undefined
-         this.ready = false
-      }
-   }
-
-   /**
-    * Close the socket without logging out, keeping the session for later.
-    */
-   close(): void {
-      this.stopped = true
-      this.clearReconnect()
-      this.stopPluginWatch()
-      this.sock?.end(undefined)
-      this.sock = undefined
-      this.ready = false
-   }
-
-   /**
     * Load (or reload) plugins from `plugsdir`.
     */
    async loadPlugins(): Promise<string[]> {
@@ -449,6 +400,20 @@ export class Client extends EventEmitter {
    async reload(): Promise<string[]> {
       this.plugins.clear()
       return this.loadPlugins()
+   }
+
+   private forward(): void {
+      this.connection.on('connect', () => {
+         attachEvents(this)
+         this.emit('connect')
+      })
+      this.connection.on('pairing', code => this.emit('pairing', code))
+      this.connection.on('qr', qr => this.emit('qr', qr))
+      this.connection.on('ready', () => this.emit('ready'))
+      this.connection.on('error', error => {
+         if (this.listenerCount('error') > 0) this.emit('error', error)
+         else console.error('[zirconium]', error)
+      })
    }
 
    private watchPlugins(directory: string): void {
@@ -471,110 +436,6 @@ export class Client extends EventEmitter {
       this.pluginReloadTimer = undefined
       this.pluginWatcher?.close()
       this.pluginWatcher = undefined
-   }
-
-   private attach(): void {
-      const sock = this.sock
-      if (!sock) return
-      sock.ev.on('creds.update', () => {
-         void this.session?.saveCreds()
-      })
-      sock.ev.on('connection.update', update => {
-         void this.handleConnection(update).catch(error => this.reportError(error))
-      })
-      attachEvents(this)
-   }
-
-   private async handleConnection(update: Partial<ConnectionState>): Promise<void> {
-      const { connection, lastDisconnect, qr } = update
-
-      if (qr) {
-         if (this.options.pairing?.state) {
-            if (!this.pairingRequested && !this.sock?.authState.creds.registered) {
-               this.pairingRequested = true
-               void this.requestPairing()
-            }
-         } else {
-            this.emit('qr', qr)
-         }
-      }
-
-      if (connection === 'open') {
-         this.ready = true
-         this.reconnectAttempts = 0
-         this.user = this.sock?.user
-         if (this.options.online) await this.sock?.sendPresenceUpdate('available')
-         this.emit('ready')
-         return
-      }
-
-      if (connection !== 'close') return
-
-      this.ready = false
-      if (this.stopped) return
-
-      const statusCode = (
-         lastDisconnect?.error as { output?: { statusCode?: number } } | undefined
-      )?.output?.statusCode
-
-      if (statusCode === this.engine?.DisconnectReason.loggedOut) {
-         await this.session?.store.clear()
-         this.reportError(
-            new ZirconiumError('Session logged out. Pair the device again.', 'LOGGED_OUT')
-         )
-         return
-      }
-
-      this.scheduleReconnect()
-   }
-
-   private scheduleReconnect(): void {
-      if (this.reconnectTimer) return
-      const delay = Math.min(1000 * 2 ** this.reconnectAttempts, MAX_RECONNECT_DELAY)
-      this.reconnectAttempts++
-      this.reconnectTimer = setTimeout(() => {
-         this.reconnectTimer = undefined
-         void this.connect().catch(error => this.reportError(error))
-      }, delay)
-   }
-
-   private clearReconnect(): void {
-      if (this.reconnectTimer) clearTimeout(this.reconnectTimer)
-      this.reconnectTimer = undefined
-   }
-
-   private async requestPairing(): Promise<void> {
-      const pairing = this.options.pairing
-      if (!pairing || !this.sock) return
-      try {
-         const number = String(pairing.number).replace(/\D/g, '')
-         const code = await this.sock.requestPairingCode(number, pairing.code)
-         this.emit('pairing', code)
-      } catch (error) {
-         this.pairingRequested = false
-         this.reportError(
-            new ZirconiumError('Failed to request a pairing code.', 'PAIRING_FAILED', {
-               cause: error
-            })
-         )
-      }
-   }
-
-   private resolveBrowser(): WABrowserDescription | undefined {
-      if (this.socketOptions.browser) return this.socketOptions.browser
-      const browsers = this.engine?.Browsers
-      switch (this.options.stealth) {
-         case 'ios':
-            return ['iOS', 'IOS_PHONE', '17.0']
-         case 'android':
-            return ['Android', 'ANDROID_PHONE', '14']
-         case 'web':
-            return browsers?.ubuntu('Chrome') ?? ['Ubuntu', 'Chrome', '22.04.4']
-         case 'desktop':
-            return browsers?.windows('Chrome') ?? ['Windows', 'Chrome', '10.0.22631']
-         default:
-            return undefined
-      }
    }
 
    private reportError(error: unknown): void {

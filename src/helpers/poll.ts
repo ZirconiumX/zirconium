@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { WAMessage, WASocket } from 'baileys'
-import { getBuffer } from '../utils.js'
+import { getBuffer } from '../core/utils.js'
 import { quotedOf, type QuotedLike } from './quote.js'
 import { relayContent } from './relay.js'
 

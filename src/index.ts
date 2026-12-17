@@ -1,9 +1,9 @@
-export { Client } from './client.js'
-export type { ClientEvents, ClientSocketOptions } from './client.js'
-export { Config } from './config.js'
-export { resolveEngine } from './engine.js'
-export { ZirconiumError } from './errors.js'
-export type { ZirconiumErrorCode } from './errors.js'
+export { Client } from './core/client.js'
+export type { ClientEvents, ClientSocketOptions } from './core/client.js'
+export { Config } from './core/config.js'
+export { resolveEngine } from './core/engine.js'
+export { ZirconiumError } from './core/errors.js'
+export type { ZirconiumErrorCode } from './core/errors.js'
 export { createSession } from './session/index.js'
 export type { SessionHandle } from './session/index.js'
 export { LocalSessionStore } from './session/local.js'
@@ -20,7 +20,7 @@ export type { LoaderOptions } from './plugins/loader.js'
 export { PluginRegistry } from './plugins/registry.js'
 export { executePlugins } from './plugins/executor.js'
 export type { ExecutorOptions, LimitStore } from './plugins/executor.js'
-export * as Utils from './utils.js'
+export * as Utils from './core/utils.js'
 
 export type { Plugin, PluginContext } from './types/plugin.js'
 export type {
@@ -42,7 +42,7 @@ export type {
 export type { MetaOptions, MetaPost, MetaProduct, MetaReel, MetaSection } from './helpers/meta.js'
 export type { PollOption, PollOptions, PollResult } from './helpers/poll.js'
 
-export type { Engine } from './types/engine.js'
+export type { Engine } from './core/engine.js'
 export type {
    CallerContext,
    GroupContext,

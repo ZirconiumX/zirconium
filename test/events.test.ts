@@ -3,7 +3,7 @@ import { pino } from 'pino'
 import { describe, expect, it, vi } from 'vitest'
 import { proto, type WAMessage, type WASocket } from 'baileys'
 import { attachEvents } from '../src/events.js'
-import type { Client } from '../src/client.js'
+import type { Client } from '../src/core/client.js'
 import type { ConnectionOpts } from '../src/types/options.js'
 
 function setup() {

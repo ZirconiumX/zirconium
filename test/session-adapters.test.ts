@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as baileys from 'baileys'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { resolveEngine } from '../src/engine.js'
+import { resolveEngine } from '../src/core/engine.js'
 import { createSession } from '../src/session/index.js'
 import { SqliteSessionStore } from '../src/session/sqlite.js'
 

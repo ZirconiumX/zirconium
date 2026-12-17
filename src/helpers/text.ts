@@ -1,5 +1,5 @@
 import { generateMessageIDV2, type WAMessage, type WAMessageKey, type WASocket, type WAUrlInfo } from 'baileys'
-import { getBuffer, mimeOf, sleep } from '../utils.js'
+import { getBuffer, mimeOf, sleep } from '../core/utils.js'
 import { toJpeg } from './media.js'
 import { quotedOf, type QuotedLike } from './quote.js'
 import { relayContent } from './relay.js'

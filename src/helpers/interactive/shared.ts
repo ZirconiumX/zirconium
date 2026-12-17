@@ -1,7 +1,7 @@
 import { fileTypeFromBuffer } from 'file-type'
 import type { InteractiveHeader, NativeFlowButton } from 'baileys'
-import { ZirconiumError } from '../../errors.js'
-import { getBuffer } from '../../utils.js'
+import { ZirconiumError } from '../../core/errors.js'
+import { getBuffer } from '../../core/utils.js'
 
 /**
  * Button input compatible with the classic bot style

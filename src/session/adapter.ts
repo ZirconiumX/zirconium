@@ -1,4 +1,4 @@
-import { ZirconiumError } from '../errors.js'
+import { ZirconiumError } from '../core/errors.js'
 
 /**
  * Import an optional adapter dependency with a helpful error when missing.

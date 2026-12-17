@@ -4,7 +4,7 @@ import {
    type WAMessage,
    type WASocket
 } from 'baileys'
-import { ZirconiumError } from '../errors.js'
+import { ZirconiumError } from '../core/errors.js'
 import { quotedOf, type QuotedLike } from './quote.js'
 
 type FromContentOptions = Parameters<typeof generateWAMessageFromContent>[2]

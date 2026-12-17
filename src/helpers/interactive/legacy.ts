@@ -1,6 +1,6 @@
 import { fileTypeFromBuffer } from 'file-type'
 import type { InteractiveHeader, WAMessage, WASocket } from 'baileys'
-import { getBuffer } from '../../utils.js'
+import { getBuffer } from '../../core/utils.js'
 import { quotedOf, type QuotedLike } from '../quote.js'
 import { buttonParams, mediaHeader, type RawButton } from './shared.js'
 

@@ -1,4 +1,4 @@
-import type { Client } from '../client.js'
+import type { Client } from '../core/client.js'
 import type { MessageContext } from './message.js'
 
 export interface Plugin {

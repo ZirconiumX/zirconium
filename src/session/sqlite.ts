@@ -1,5 +1,5 @@
 import type { SessionStore } from '../types/session.js'
-import { ZirconiumError } from '../errors.js'
+import { ZirconiumError } from '../core/errors.js'
 import { assertConfig, escapeLike, sessionKey } from './adapter.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
 

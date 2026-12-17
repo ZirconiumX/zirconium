@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { ZirconiumError } from '../../errors.js'
+import { ZirconiumError } from '../../core/errors.js'
 
 let ffmpegAvailable: boolean | undefined
 

@@ -1,7 +1,7 @@
 import { fileTypeFromBuffer } from 'file-type'
 import type { WAMessage, WASocket } from 'baileys'
-import { ZirconiumError } from '../errors.js'
-import { getBuffer } from '../utils.js'
+import { ZirconiumError } from '../core/errors.js'
+import { getBuffer } from '../core/utils.js'
 import { relayContent } from './relay.js'
 export interface GroupStatusContent {
    text?: string

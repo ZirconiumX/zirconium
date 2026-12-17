@@ -11,7 +11,7 @@ import {
    type WAMessage,
    type WASocket
 } from 'baileys'
-import { ZirconiumError } from '../errors.js'
+import { ZirconiumError } from '../core/errors.js'
 import type { MediaKind, MessageContext, ReplyOptions } from '../types/message.js'
 import { extractBody, extractPoll, extractText, optionalNumber, toNumber } from './text.js'
 

@@ -1,7 +1,7 @@
 import { fileTypeFromBuffer } from 'file-type'
 import type { WAMessage, WASocket } from 'baileys'
-import { ZirconiumError } from '../../errors.js'
-import { getBuffer } from '../../utils.js'
+import { ZirconiumError } from '../../core/errors.js'
+import { getBuffer } from '../../core/utils.js'
 import { quotedOf, type QuotedLike } from '../quote.js'
 import { toVoiceNote } from './ffmpeg.js'
 

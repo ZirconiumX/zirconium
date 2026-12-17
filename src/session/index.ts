@@ -1,5 +1,5 @@
 import type { AuthenticationState } from 'baileys'
-import type { Engine } from '../types/engine.js'
+import type { Engine } from '../core/engine.js'
 import type { SessionOptions, SessionStore } from '../types/session.js'
 import { useStoreAuthState } from './auth.js'
 import { LocalSessionStore } from './local.js'

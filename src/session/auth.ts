@@ -1,5 +1,5 @@
 import type { AuthenticationState, SignalDataSet, SignalDataTypeMap } from 'baileys'
-import type { Engine } from '../types/engine.js'
+import type { Engine } from '../core/engine.js'
 import type { SessionStore } from '../types/session.js'
 
 /**
