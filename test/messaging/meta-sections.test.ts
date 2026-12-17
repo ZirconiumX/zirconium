@@ -1,4 +1,4 @@
-import type { WASocket } from 'baileys'
+import { proto, type WASocket } from 'baileys'
 import { describe, expect, it, vi } from 'vitest'
 import { sendMetaMsg } from '../../src/messaging/meta.js'
 
