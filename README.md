@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ZirconiumX/zirconium/main/docs/assets/banner.png" alt="Zirconium banner" />
+</p>
+
 # Zirconium
 
 Lightweight, plugin-first WhatsApp bot library built on top of [Baileys](https://github.com/WhiskeySockets/Baileys).
