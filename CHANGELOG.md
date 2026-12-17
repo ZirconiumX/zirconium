@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- `sendFile` attaches cover art to audio files with the `APIC` option (ID3 APIC for mp3, attached picture for m4a/mp4)
+- The FFmpeg conversion tests now cover the audio cover path
+
 ## 0.4.0
 
 - Adopted Baileys' modern connection lifecycle (`autoConnect: false`, `sock.connect()`, socket-owned reconnect policy) instead of recreating the socket manually: caches survive reconnects, `515` reconnects immediately and terminal codes stop the loop

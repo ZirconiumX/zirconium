@@ -619,7 +619,6 @@ Quality gates:
 ## 10. Known limitations
 
 - Advanced message rendering (image polls, rich messages, AI label, group status colors) is implemented against the WhatsApp proto but still needs validation on real devices.
-- Reserved helper options are typed but not yet applied: `ads` (modify), `APIC`/`thumbnail`/`photo_live` (sendFile), `meta`/`lock`/`premium` (sticker), `v2` (IAMessage), `private` (groupStatus).
-- `APIC` (the audio cover attached to an audio file) is deferred until the FFmpeg media tests cover it.
+- Reserved helper options are typed but not yet applied: `ads` (modify), `thumbnail`/`photo_live` (sendFile), `meta`/`lock`/`premium` (sticker), `v2` (IAMessage), `private` (groupStatus).
 - Media conversion paths require FFmpeg, which is not available in every environment.
 - Database session adapters are covered by the shared store contract and error paths; they have not been exercised against live database servers in CI.

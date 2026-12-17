@@ -1,5 +1,8 @@
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { ZirconiumError } from '../../core/errors.js'
 
 let ffmpegAvailable: boolean | undefined
@@ -109,6 +112,89 @@ export function toVoiceNote(input: Buffer): Promise<Buffer> {
       ],
       input
    )
+}
+
+async function runFfmpegCommand(args: string[]): Promise<void> {
+   if (!(await hasFfmpeg())) {
+      throw new ZirconiumError(
+         'ffmpeg is required for this operation but was not found in PATH.',
+         'NO_FFMPEG'
+      )
+   }
+   await new Promise<void>((resolve, reject) => {
+      const child = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', ...args], {
+         stdio: ['ignore', 'ignore', 'pipe']
+      })
+      const errors: Buffer[] = []
+      child.stderr?.on('data', (chunk: Buffer) => errors.push(chunk))
+      child.on('error', error =>
+         reject(
+            new ZirconiumError(`Failed to run ffmpeg: ${error.message}`, 'NO_FFMPEG', {
+               cause: error
+            })
+         )
+      )
+      child.on('close', code => {
+         if (code === 0) resolve()
+         else
+            reject(
+               new ZirconiumError(
+                  `ffmpeg exited with code ${code}: ${Buffer.concat(errors).toString().trim()}`,
+                  'UNSUPPORTED_MEDIA'
+               )
+            )
+      })
+   })
+}
+
+/**
+ * Attach cover art to an audio file (ID3 APIC for mp3, attached picture for
+ * m4a/mp4). FFmpeg needs two inputs, so the buffers go through temp files.
+ * Not supported for OGG/Opus voice notes.
+ */
+export async function withAudioCover(
+   audio: Buffer,
+   cover: Buffer,
+   mimetype = 'audio/mpeg'
+): Promise<Buffer> {
+   if (!(await hasFfmpeg())) {
+      throw new ZirconiumError(
+         'ffmpeg is required for this operation but was not found in PATH.',
+         'NO_FFMPEG'
+      )
+   }
+   const directory = await mkdtemp(join(tmpdir(), 'zirconium-cover-'))
+   try {
+      const audioPath = join(directory, 'audio')
+      const coverPath = join(directory, 'cover.jpg')
+      await writeFile(audioPath, audio)
+      await writeFile(coverPath, cover)
+      const mp4 = /mp4|m4a|aac/i.test(mimetype)
+      const output = join(directory, mp4 ? 'output.m4a' : 'output.mp3')
+      const args = [
+         '-i', audioPath,
+         '-i', coverPath,
+         '-map', '0:a',
+         '-map', '1:v',
+         '-c:a', 'copy',
+         '-c:v', 'mjpeg'
+      ]
+      if (mp4) {
+         args.push('-disposition:v', 'attached_pic', '-f', 'mp4')
+      } else {
+         args.push(
+            '-id3v2_version', '3',
+            '-metadata:s:v', 'title=Album cover',
+            '-metadata:s:v', 'comment=Cover (front)',
+            '-f', 'mp3'
+         )
+      }
+      args.push(output)
+      await runFfmpegCommand(args)
+      return await readFile(output)
+   } finally {
+      await rm(directory, { recursive: true, force: true })
+   }
 }
 
 export interface StickerMetadata {

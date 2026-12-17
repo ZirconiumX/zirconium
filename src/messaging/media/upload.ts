@@ -1,9 +1,9 @@
 import { fileTypeFromBuffer } from 'file-type'
 import type { WAMessage, WASocket } from 'baileys'
 import { ZirconiumError } from '../../core/errors.js'
-import { getBuffer } from '../../core/utils.js'
+import { getBuffer, mimeOf } from '../../core/utils.js'
 import { quotedOf, type QuotedLike } from '../quote.js'
-import { toVoiceNote } from './ffmpeg.js'
+import { toJpeg, toVoiceNote, withAudioCover } from './ffmpeg.js'
 
 export interface SendFileOptions {
    /** Force the file to be sent as a document. */
@@ -14,8 +14,8 @@ export interface SendFileOptions {
    mimetype?: string
    gifPlayback?: boolean
    viewOnce?: boolean
-   /** Reserved: attached audio cover is not implemented yet. */
-   APIC?: Buffer
+   /** Cover art for audio files (mp3/m4a). Ignored for OGG/Opus voice notes. */
+   APIC?: string | Buffer
    /** Reserved: not implemented yet. */
    thumbnail?: string | Buffer
    /** Reserved: live photo is not implemented yet. */
@@ -74,9 +74,16 @@ export async function sendFile(
             sendOptions
          )
       }
+      let audio = buffer
+      if (options.APIC && !/ogg|opus/i.test(mimetype)) {
+         const coverBuffer = await getBuffer(options.APIC)
+         const coverMime = await mimeOf(coverBuffer)
+         const cover = coverMime === 'image/jpeg' ? coverBuffer : await toJpeg(coverBuffer)
+         audio = await withAudioCover(audio, cover, mimetype)
+      }
       return sock.sendMessage(
          chat,
-         { audio: buffer, ptt: false, mimetype, seconds: options.seconds, ...viewOnce },
+         { audio, ptt: false, mimetype, seconds: options.seconds, ...viewOnce },
          sendOptions
       )
    }

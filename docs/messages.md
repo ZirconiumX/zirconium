@@ -76,7 +76,12 @@ await client.sendSticker(chat, './animation.gif', m) // animated
 await client.sendSticker(chat, './image.webp', m, { sound: './sound.ogg' }) // sticker with sound (1 MB / 30 s max)
 ```
 
-Reserved: `APIC`, `thumbnail` and `photo_live` (sendFile), `meta`/`lock`/`premium` (sticker).
+Reserved: `thumbnail` and `photo_live` (sendFile), `meta`/`lock`/`premium` (sticker).
+
+```js
+// cover art for an mp3/m4a (ID3 APIC / attached picture)
+await client.sendFile(chat, './song.mp3', 'song.mp3', '', m, { APIC: './cover.jpg' })
+```
 
 ## Polls
 

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
+import type { WASocket } from 'baileys'
 import {
    addStickerMetadata,
    hasFfmpeg,
    runFfmpeg,
    toJpeg,
    toSticker,
-   toVoiceNote
+   toVoiceNote,
+   withAudioCover
 } from '../../src/messaging/media/ffmpeg.js'
+import { sendFile } from '../../src/messaging/media/upload.js'
 
 // A valid 1x1 transparent PNG.
 const PNG = Buffer.from(
@@ -70,5 +73,29 @@ describe.skipIf(!ffmpegAvailable)('ffmpeg conversions', () => {
             Buffer.from('not media')
          )
       ).rejects.toMatchObject({ code: 'UNSUPPORTED_MEDIA' })
+   })
+
+   it('attaches cover art to an mp3', async () => {
+      const mp3 = await runFfmpeg(['-c:a', 'libmp3lame', '-f', 'mp3'], WAV)
+      const cover = await toJpeg(PNG)
+      const tagged = await withAudioCover(mp3, cover)
+      expect(tagged.subarray(0, 3).toString('ascii')).toBe('ID3')
+      expect(tagged.includes(Buffer.from('APIC'))).toBe(true)
+   })
+
+   it('sendFile applies APIC to audio', async () => {
+      const mp3 = await runFfmpeg(['-c:a', 'libmp3lame', '-f', 'mp3'], WAV)
+      const cover = await toJpeg(PNG)
+      const sent: any[] = []
+      const sock = {
+         sendMessage: async (_jid: string, content: any) => {
+            sent.push(content)
+            return undefined
+         }
+      }
+      await sendFile(sock as unknown as WASocket, 'chat', mp3, 'audio.mp3', '', undefined, {
+         APIC: cover
+      })
+      expect(sent[0].audio.includes(Buffer.from('APIC'))).toBe(true)
    })
 })
