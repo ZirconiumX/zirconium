@@ -58,8 +58,15 @@ interface SessionStore {
    write(key: string, value: unknown): Promise<void>
    delete(key: string): Promise<void>
    clear(): Promise<void>
+   listIds?(type: string): AsyncIterable<string>
 }
 ```
+
+`listIds(type)` is optional. Baileys uses it to enumerate the stored keys of a Signal key
+type, for example to clean up `message-secret` records. Every bundled adapter implements
+it: the SQLite, MongoDB, Redis, PostgreSQL and MySQL stores query their namespaced keys,
+while the local store keeps one file per key inside the session folder and lists the files
+whose `<type>-` prefix matches.
 
 Buffer values are encoded with the same JSON codec Baileys uses (`BufferJSON`
 compatible), so a store that persists JSON strings round-trips media keys correctly.

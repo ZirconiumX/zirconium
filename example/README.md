@@ -28,6 +28,16 @@ Then link the device from WhatsApp: **Linked devices → Link a device**.
 | `lib/database.js` | Tiny JSON database (the library does not ship one) |
 | `plugins/` | Example plugins: commands, owner/limit guards, a non-command plugin |
 
-Try `.menu`, `.ping`, `.hello`, `.limit`, `.poll Yes | No`, `.buttons`, `.meta`,
-or quote an image and send `.sticker`.
-A plain `thanks` message is answered by the non-command plugin.
+## Commands
+
+| Command | Plugin | What it does |
+| --- | --- | --- |
+| `.menu`, `.help` | `main/menu.js` | Lists every loaded command by category |
+| `.ping` | `example/ping.js` | Replies with an animated progress bar |
+| `.hello` | `example/hello.js` | Greets the sender |
+| `.buttons` | `example/buttons.js` | Sends native-flow buttons |
+| `.meta` | `example/meta.js` | Sends a rich response message |
+| `.poll Yes \| No` | `example/poll.js` | Sends a poll; options are split on `\|` |
+| `.limit` | `user/limit.js` | Shows the remaining limit (costs 1) |
+| `.sticker`, `.s` | `tools/sticker.js` | Turns a quoted image or video into a sticker |
+| `thanks` | `example/thanks.js` | Non-command plugin: answers a plain "thanks" |

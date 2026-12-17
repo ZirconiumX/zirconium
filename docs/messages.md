@@ -223,4 +223,5 @@ closest structures (text and inline images) and may look different from other li
 ## Notes
 
 - Media conversions require FFmpeg in `PATH`; a missing binary raises `NO_FFMPEG`.
-- Everything returns the sent `WAMessage` when WhatsApp gives one back (or `undefined`).
+- Most helpers return the sent `WAMessage` (or `undefined` when WhatsApp gives none back);
+  `sendProgress` resolves to `void`.

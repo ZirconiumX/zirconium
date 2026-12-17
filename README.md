@@ -14,8 +14,8 @@ Lightweight, plugin-first WhatsApp bot library built on top of [Baileys](https:/
 
 - ESM-only, TypeScript, Node >= 20
 - Plugin system: one file can hold one or many plugins, with guards (group, private, owner, limit, cooldown)
-- Full messaging helpers: text, media, stickers, polls, contacts, buttons, carousel, group status, rich ("meta") messages
-- Pluggable session storage: local files, SQLite, MongoDB, Redis, PostgreSQL, MySQL
+- Full messaging helpers: text and link previews, media and albums, stickers (with sound), polls, contacts, forwarding, buttons and carousels, group status, rich ("meta") messages
+- Pluggable session storage: local files, SQLite, MongoDB, Redis, PostgreSQL, MySQL, with key enumeration (`listIds`) for Baileys cleanup
 - Thin wrapper: the raw Baileys socket is always available at `client.sock`
 
 ## Requirements
@@ -130,6 +130,7 @@ await client.sendFile(chat, './image.jpg', 'image.jpg', 'caption', m)
 await client.sendFile(chat, buffer, '', '', m, { document: true })
 await client.sendFile(chat, './audio.mp3', '', '', m, { ptt: true })
 await client.sendPtv(chat, './video.mp4', m)
+await client.sendAlbumMessage(chat, [{ url: './first.jpg' }, { url: './second.jpg', caption: 'Second' }], m)
 await client.sendSticker(chat, './image.png', m, { packname: 'Pack', author: 'Me' })
 
 // polls, contacts, forwarding
@@ -224,7 +225,7 @@ create_session: { type: 'postgres', session: 'bot', config: 'postgres://user:pas
 create_session: { type: 'mysql', session: 'bot', config: 'mysql://user:pass@localhost/db' }
 ```
 
-Database drivers are optional peer dependencies; install only the ones you use. The local backend is file-compatible with Baileys' multi-file auth state. See [`docs/sessions.md`](./docs/sessions.md).
+Database drivers are optional peer dependencies; install only the ones you use. The local backend is file-compatible with Baileys' multi-file auth state. Every bundled store also implements `listIds(type)`, which Baileys uses to clean up `message-secret` records. See [`docs/sessions.md`](./docs/sessions.md).
 
 ## Config and Utils
 

@@ -339,6 +339,8 @@ client.sendFromAI(chat, text, m?)                   // AI label, best effort
 ```ts
 client.sendFile(chat, source, filename, caption, m?, opts?)
 // opts: { document, ptt, mimetype, seconds, gifPlayback, viewOnce }
+client.sendAlbumMessage(chat, items, m?)            // album: parent message + media items
+// items: { url, caption?, type? }[]
 client.sendPtv(chat, source, m?)                    // video note, max 10 seconds
 ```
 
@@ -346,13 +348,15 @@ client.sendPtv(chat, source, m?)                    // video note, max 10 second
 
 ```ts
 client.sendSticker(chat, source, m?, opts?)
-// opts: { packname, author }
+// opts: { packname, author, sound }
+// sound: Ogg Opus or MP4/M4A, max 1 MB and 30 seconds
 ```
 
 #### Polls and contacts
 
 ```ts
 client.sendPoll(chat, name, { options, multiselect }, m?)
+// options: (string | { name, image? })[]
 client.pollResult(chat, { name, votes }, m?)
 client.sendContact(chat, contacts, m?, org?)
 // contacts: { name, number, about? }[]
@@ -381,7 +385,7 @@ Raw buttons in the classic bot shape (`{ name, buttonParamsJson }`) are converte
 
 ```ts
 client.groupStatus(chat, content, opts?)
-// content: { media?, caption?, text?, background?, color? } | WAMessage
+// content: { media?, caption?, text?, background?, color?, font? } | WAMessage
 // opts: { private: { name, emoji } }
 ```
 
@@ -453,10 +457,12 @@ interface SessionStore {
    write(key: string, value: unknown): Promise<void>
    delete(key: string): Promise<void>
    clear(): Promise<void>
+   listIds?(type: string): AsyncIterable<string>
 }
 ```
 
 - `createSession(engine, { type, session, config })` returns a `SessionHandle` with `{ state, saveCreds, store }`.
+- `listIds` is optional and lets Baileys enumerate Signal keys by type (for example to clean up `message-secret` records). All bundled adapters implement it.
 - `local` writes one JSON file per key, compatible with Baileys' multi-file auth state.
 - Other adapters store the same JSON-encoded values under `${session}:${key}`.
 - Database adapters are loaded lazily; a missing driver raises `NO_SESSION` with the exact `npm install` command.
@@ -613,6 +619,7 @@ Quality gates:
 ## 10. Known limitations
 
 - Advanced message rendering (image polls, rich messages, AI label, group status colors) is implemented against the WhatsApp proto but still needs validation on real devices.
-- Reserved helper options are typed but not yet applied: `largeThumb`/`ads` (modify), `APIC`/`thumbnail`/`photo_live` (sendFile), `meta`/`lock`/`premium` (sticker), `v2` (IAMessage), `private` (groupStatus).
+- Reserved helper options are typed but not yet applied: `ads` (modify), `APIC`/`thumbnail`/`photo_live` (sendFile), `meta`/`lock`/`premium` (sticker), `v2` (IAMessage), `private` (groupStatus).
+- `APIC` (the audio cover attached to an audio file) is deferred until the FFmpeg media tests cover it.
 - Media conversion paths require FFmpeg, which is not available in every environment.
 - Database session adapters are covered by the shared store contract and error paths; they have not been exercised against live database servers in CI.
