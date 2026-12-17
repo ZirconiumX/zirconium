@@ -21,7 +21,7 @@ export async function useStoreAuthState(
                ids.map(async id => {
                   let value = (await store.read(`${type}-${id}`)) as SignalDataTypeMap[T] | null
                   if (type === 'app-state-sync-key' && value) {
-                     value = engine.proto.Message.AppStateSyncKeyData.fromObject(
+                     value = engine.proto.Message.AppStateSyncKeyData.create(
                         value as Record<string, unknown>
                      ) as unknown as SignalDataTypeMap[T]
                   }

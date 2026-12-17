@@ -98,7 +98,15 @@ export function toSticker(input: Buffer, animated = false): Promise<Buffer> {
  */
 export function toVoiceNote(input: Buffer): Promise<Buffer> {
    return runFfmpeg(
-      ['-vn', '-ar', '48000', '-ac', '1', '-c:a', 'libopus', '-b:a', '64k', '-f', 'ogg'],
+      [
+         '-vn',
+         '-ar', '48000',
+         '-ac', '1',
+         '-c:a', 'libopus',
+         '-b:a', '64k',
+         '-avoid_negative_ts', 'make_zero',
+         '-f', 'ogg'
+      ],
       input
    )
 }

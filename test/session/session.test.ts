@@ -72,6 +72,19 @@ describe('LocalSessionStore', () => {
       const keys = await session.state.keys.get('pre-key', ['1'])
       expect(Buffer.from(keys['1']!.private).toString()).toBe('a')
    })
+
+   it('round-trips app-state-sync-key records', async () => {
+      const engine = resolveEngine([baileys])
+      const session = await createSession(engine, { type: 'local', session: directory })
+      await session.state.keys.set({
+         'app-state-sync-key': {
+            '1': { keyData: Buffer.from('key'), timestamp: 1 }
+         }
+      })
+      const keys = await session.state.keys.get('app-state-sync-key', ['1'])
+      expect(keys['1']).toBeTruthy()
+      expect(Buffer.from(keys['1']!.keyData!).toString()).toBe('key')
+   })
 })
 
 describe('resolveEngine', () => {

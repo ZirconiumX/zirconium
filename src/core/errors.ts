@@ -5,6 +5,8 @@ export type ZirconiumErrorCode =
    | 'UNSUPPORTED_MEDIA'
    | 'PLUGIN_ERROR'
    | 'LOGGED_OUT'
+   | 'CONNECTION_REPLACED'
+   | 'CONNECTION_REJECTED'
    | 'PAIRING_FAILED'
    | 'NOT_CONNECTED'
 

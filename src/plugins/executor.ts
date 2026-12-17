@@ -1,3 +1,4 @@
+import { jidDecode } from 'baileys'
 import { Config } from '../core/config.js'
 import type { Client } from '../core/client.js'
 import type { MessageContext } from '../types/message.js'
@@ -23,12 +24,15 @@ export interface ExecutorOptions {
 
 const cooldowns = new WeakMap<Plugin, Map<string, number>>()
 
-function isOwner(m: MessageContext, owners: string | string[]): boolean {
+export function isOwner(m: MessageContext, owners: string | string[]): boolean {
    const list = Array.isArray(owners) ? owners : [owners]
    const candidates = [m.sender, m.key.participantAlt, m.key.remoteJidAlt].filter(
       (jid): jid is string => Boolean(jid)
    )
-   const numbers = candidates.map(jid => jid.split('@')[0]!.split(':')[0])
+   const numbers = candidates
+      // jidDecode strips the device suffix; fall back to the local part for non-JIDs.
+      .map(jid => jidDecode(jid)?.user ?? jid.split('@')[0]?.split(':')[0])
+      .filter((user): user is string => Boolean(user))
    return list.some(owner => {
       const number = String(owner).replace(/\D/g, '')
       return number.length > 0 && numbers.includes(number)

@@ -24,6 +24,34 @@ export interface ConnectionEvents {
 
 const MAX_RECONNECT_DELAY = 30_000
 
+export type ConnectionAction = 'reconnect-now' | 'reconnect' | 'clear-session' | 'stop'
+
+/**
+ * Decide what to do after a disconnect based on the WhatsApp Web status code.
+ *
+ * 515 (`restartRequired`) is expected right after pairing and reconnects immediately.
+ * 401 (`loggedOut`) invalidates the stored session. 440 (`connectionReplaced`),
+ * 403 (`forbidden`) and 411 (`multideviceMismatch`) are terminal. Everything else,
+ * including 408/428/500/503 and unknown codes, retries with backoff.
+ */
+export function connectionAction(
+   statusCode: number | undefined,
+   reasons: typeof import('baileys').DisconnectReason
+): ConnectionAction {
+   switch (statusCode) {
+      case reasons.restartRequired:
+         return 'reconnect-now'
+      case reasons.loggedOut:
+         return 'clear-session'
+      case reasons.connectionReplaced:
+      case reasons.forbidden:
+      case reasons.multideviceMismatch:
+         return 'stop'
+      default:
+         return 'reconnect'
+   }
+}
+
 /**
  * Owns the Baileys socket lifecycle: connecting, reconnecting, pairing and shutdown.
  */
@@ -175,25 +203,52 @@ export class Connection extends EventEmitter {
          lastDisconnect?.error as { output?: { statusCode?: number } } | undefined
       )?.output?.statusCode
 
-      if (statusCode === this.engine?.DisconnectReason.loggedOut) {
-         await this.session?.store.clear()
-         this.reportError(
-            new ZirconiumError('Session logged out. Pair the device again.', 'LOGGED_OUT')
-         )
-         return
-      }
+      const reasons = this.engine?.DisconnectReason
+      const action = reasons ? connectionAction(statusCode, reasons) : 'reconnect'
 
-      this.scheduleReconnect()
+      switch (action) {
+         case 'reconnect-now':
+            this.clearReconnect()
+            this.scheduleReconnect(0)
+            return
+         case 'clear-session':
+            this.clearReconnect()
+            this.stopped = true
+            await this.session?.store.clear()
+            this.reportError(
+               new ZirconiumError('Session logged out. Pair the device again.', 'LOGGED_OUT')
+            )
+            return
+         case 'stop': {
+            this.clearReconnect()
+            this.stopped = true
+            const replaced = reasons !== undefined && statusCode === reasons.connectionReplaced
+            this.reportError(
+               replaced
+                  ? new ZirconiumError(
+                       'Connection replaced: another client is using this session.',
+                       'CONNECTION_REPLACED'
+                    )
+                  : new ZirconiumError(
+                       'Connection rejected by WhatsApp. Reconnecting will not help; pair the device again.',
+                       'CONNECTION_REJECTED'
+                    )
+            )
+            return
+         }
+         case 'reconnect':
+            this.scheduleReconnect()
+      }
    }
 
-   scheduleReconnect(): void {
+   scheduleReconnect(delay?: number): void {
       if (this.reconnectTimer) return
-      const delay = Math.min(1000 * 2 ** this.reconnectAttempts, MAX_RECONNECT_DELAY)
-      this.reconnectAttempts++
+      const wait = delay ?? Math.min(1000 * 2 ** this.reconnectAttempts, MAX_RECONNECT_DELAY)
+      if (delay === undefined) this.reconnectAttempts++
       this.reconnectTimer = setTimeout(() => {
          this.reconnectTimer = undefined
          void this.connect().catch(error => this.reportError(error))
-      }, delay)
+      }, wait)
    }
 
    clearReconnect(): void {
