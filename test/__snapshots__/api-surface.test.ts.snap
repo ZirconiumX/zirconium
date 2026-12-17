@@ -1,5 +1,47 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`public API > exposes a stable set of messaging entry exports 1`] = `
+[
+  "addStickerMetadata",
+  "copyNForward",
+  "groupStatus",
+  "hasFfmpeg",
+  "pollResult",
+  "quotedOf",
+  "relayContent",
+  "reply",
+  "replyButton",
+  "runFfmpeg",
+  "sendCarousel",
+  "sendContact",
+  "sendFile",
+  "sendFromAI",
+  "sendIAMessage",
+  "sendMessageModify",
+  "sendMessageModifyV2",
+  "sendMessageVerify",
+  "sendMetaMsg",
+  "sendPoll",
+  "sendProgress",
+  "sendPtv",
+  "sendReact",
+  "sendSticker",
+  "toJpeg",
+  "toNativeFlowButton",
+  "toSticker",
+  "toVoiceNote",
+]
+`;
+
+exports[`public API > exposes a stable set of plugin entry exports 1`] = `
+[
+  "PluginRegistry",
+  "executePlugins",
+  "loadPlugins",
+  "pluginUrl",
+]
+`;
+
 exports[`public API > exposes a stable set of runtime exports 1`] = `
 [
   "Client",
@@ -19,5 +61,20 @@ exports[`public API > exposes a stable set of runtime exports 1`] = `
   "loadPlugins",
   "resolveEngine",
   "serializeMessage",
+]
+`;
+
+exports[`public API > exposes a stable set of session entry exports 1`] = `
+[
+  "LocalSessionStore",
+  "MongoSessionStore",
+  "MySqlSessionStore",
+  "PostgresSessionStore",
+  "RedisSessionStore",
+  "SqliteSessionStore",
+  "createSession",
+  "createSessionStore",
+  "registerSession",
+  "registeredSessionTypes",
 ]
 `;

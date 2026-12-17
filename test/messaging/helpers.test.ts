@@ -6,9 +6,9 @@ import {
    sendFile,
    sendPtv,
    toJpeg
-} from '../src/messaging/media/index.js'
-import { sendSticker } from '../src/messaging/sticker.js'
-import { reply, sendMessageModify, sendReact } from '../src/messaging/text.js'
+} from '../../src/messaging/media/index.js'
+import { sendSticker } from '../../src/messaging/sticker.js'
+import { reply, sendMessageModify, sendReact } from '../../src/messaging/text.js'
 
 function fakeSocket() {
    const calls: { jid: string, content: any, options: any }[] = []

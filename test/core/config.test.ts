@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { Config } from '../src/core/config.js'
-import { isUrl, sizeFormat } from '../src/core/utils.js'
+import { Config } from '../../src/core/config.js'
+import { isUrl, sizeFormat } from '../../src/core/utils.js'
 
 describe('Config', () => {
    it('ships default prefixes', () => {

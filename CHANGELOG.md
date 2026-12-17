@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Refactored the source tree into `core/`, `message/`, `messaging/`, `plugins/` and `session/` modules
+- Extracted `Connection` from `Client`
+- Added subpath exports: `@zirconiumx/zirconium/plugins`, `/session`, `/messaging`
 - Added example plugins for polls, interactive buttons and rich messages
 - Added the event reference (`docs/events.md`)
 - Added README badges

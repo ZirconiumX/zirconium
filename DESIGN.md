@@ -75,19 +75,27 @@ Design principles:
 zirconium/
 ├─ src/
 │  ├─ index.ts               # public exports
-│  ├─ client.ts              # class Client
-│  ├─ config.ts              # static Config
-│  ├─ utils.ts               # shared utilities
-│  ├─ errors.ts              # ZirconiumError
-│  ├─ engine.ts              # engine resolution
-│  ├─ events.ts              # Baileys → semantic event mapping
-│  ├─ serialize.ts           # message normalization
+│  ├─ core/
+│  │  ├─ client.ts           # class Client (façade)
+│  │  ├─ connection.ts       # socket lifecycle, pairing, reconnect
+│  │  ├─ config.ts           # static Config
+│  │  ├─ engine.ts           # engine resolution + Engine type
+│  │  ├─ errors.ts           # ZirconiumError
+│  │  └─ utils.ts            # shared utilities
+│  ├─ message/
+│  │  ├─ events.ts           # Baileys → semantic event mapping
+│  │  ├─ serialize.ts        # message normalization
+│  │  └─ text.ts             # pure text extraction helpers
 │  ├─ plugins/
+│  │  ├─ index.ts            # subpath barrel (./plugins)
 │  │  ├─ loader.ts           # recursive scan + dynamic ESM import
 │  │  ├─ registry.ts         # command map, aliases, categories
-│  │  └─ executor.ts         # parsing, guards, middleware chain
+│  │  ├─ executor.ts         # parsing, guards, middleware chain
+│  │  └─ types.ts            # Plugin, PluginContext
 │  ├─ session/
-│  │  ├─ index.ts            # createSession() factory
+│  │  ├─ index.ts            # createSession() + subpath barrel (./session)
+│  │  ├─ registry.ts         # session factory registry
+│  │  ├─ types.ts            # SessionType, SessionStore, SessionOptions
 │  │  ├─ auth.ts             # AuthenticationState over SessionStore
 │  │  ├─ codec.ts            # BufferJSON-compatible codec
 │  │  ├─ adapter.ts          # lazy loading + shared helpers
@@ -97,28 +105,34 @@ zirconium/
 │  │  ├─ redis.ts            # ioredis
 │  │  ├─ postgres.ts         # pg
 │  │  └─ mysql.ts            # mysql2
-│  ├─ helpers/
+│  ├─ messaging/
+│  │  ├─ index.ts            # subpath barrel (./messaging)
 │  │  ├─ text.ts             # reply, react, progress, modify, V2, verify, fromAI
-│  │  ├─ media.ts            # ffmpeg pipeline, sendFile, sendPtv
+│  │  ├─ media/
+│  │  │  ├─ index.ts
+│  │  │  ├─ ffmpeg.ts        # conversion pipeline
+│  │  │  └─ upload.ts        # sendFile, sendPtv
+│  │  ├─ interactive/
+│  │  │  ├─ index.ts
+│  │  │  ├─ shared.ts        # button conversion, media header
+│  │  │  ├─ buttons.ts       # sendIAMessage
+│  │  │  ├─ carousel.ts      # sendCarousel
+│  │  │  └─ legacy.ts        # replyButton
 │  │  ├─ sticker.ts          # sendSticker
 │  │  ├─ poll.ts             # sendPoll, pollResult
 │  │  ├─ contact.ts          # sendContact
 │  │  ├─ forward.ts          # copyNForward
-│  │  ├─ interactive.ts      # sendIAMessage, sendCarousel, replyButton
 │  │  ├─ group.ts            # groupStatus
 │  │  ├─ meta.ts             # sendMetaMsg (rich responses)
 │  │  ├─ quote.ts            # QuotedLike resolution
 │  │  └─ relay.ts            # raw proto content relay
 │  └─ types/
-│     ├─ engine.ts
 │     ├─ events.ts
 │     ├─ message.ts
-│     ├─ options.ts
-│     ├─ plugin.ts
-│     └─ session.ts
+│     └─ options.ts
 ├─ example/                  # runnable example bot
 ├─ docs/                     # topic documentation
-├─ test/                     # unit and integration tests
+├─ test/                     # mirrors src/ (core, message, plugins, session, messaging)
 ├─ .github/workflows/        # CI, coverage, npm publishing
 ├─ DESIGN.md
 ├─ README.md
@@ -127,6 +141,8 @@ zirconium/
 ├─ package.json
 └─ tsconfig.json
 ```
+
+Subpath entries: `@zirconiumx/zirconium`, `@zirconiumx/zirconium/plugins`, `@zirconiumx/zirconium/session`, `@zirconiumx/zirconium/messaging`.
 
 ## 5. Public API
 

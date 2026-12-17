@@ -10,6 +10,16 @@ import { createSessionStore, registerSession } from './registry.js'
 import { RedisSessionStore } from './redis.js'
 import { SqliteSessionStore } from './sqlite.js'
 
+export { LocalSessionStore } from './local.js'
+export { MongoSessionStore } from './mongo.js'
+export { MySqlSessionStore } from './mysql.js'
+export { PostgresSessionStore } from './postgres.js'
+export { RedisSessionStore } from './redis.js'
+export { SqliteSessionStore } from './sqlite.js'
+export { createSessionStore, registerSession, registeredSessionTypes } from './registry.js'
+export type { SessionFactory, SessionFactoryOptions } from './registry.js'
+export type { SessionOptions, SessionStore, SessionType } from './types.js'
+
 export interface SessionHandle {
    state: AuthenticationState
    saveCreds: () => Promise<void>

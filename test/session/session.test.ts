@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as baileys from 'baileys'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { resolveEngine } from '../src/core/engine.js'
-import { ZirconiumError } from '../src/core/errors.js'
-import { createSession } from '../src/session/index.js'
-import { LocalSessionStore } from '../src/session/local.js'
+import { resolveEngine } from '../../src/core/engine.js'
+import { ZirconiumError } from '../../src/core/errors.js'
+import { createSession } from '../../src/session/index.js'
+import { LocalSessionStore } from '../../src/session/local.js'
 
 let directory: string
 
