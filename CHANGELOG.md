@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Added optional `listIds` to `SessionStore` and every adapter, forwarded to Baileys so stored `message-secret` records can be cleaned up
+- Added a production socket configuration guide (`docs/socket-config.md`) and wired message store, group cache and retry cache into the example bots
+
 ## 0.3.0
 
 - Added `sendAlbumMessage` (album parent message plus `MEDIA_ALBUM` associations)
