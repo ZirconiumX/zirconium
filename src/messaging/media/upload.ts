@@ -1,5 +1,5 @@
 import { fileTypeFromBuffer } from 'file-type'
-import type { WAMessage, WASocket } from 'baileys'
+import type { AnyMessageContent, WAMessage, WASocket } from 'baileys'
 import { ZirconiumError } from '../../core/errors.js'
 import { getBuffer, mimeOf } from '../../core/utils.js'
 import { quotedOf, type QuotedLike } from '../quote.js'
@@ -16,10 +16,16 @@ export interface SendFileOptions {
    viewOnce?: boolean
    /** Cover art for audio files (mp3/m4a). Ignored for OGG/Opus voice notes. */
    APIC?: string | Buffer
-   /** Reserved: not implemented yet. */
+   /** Thumbnail for image, video and document sends (path, URL or Buffer). Converted to JPEG when needed. */
    thumbnail?: string | Buffer
-   /** Reserved: live photo is not implemented yet. */
+   /** Best effort: send a video as a live photo (a still frame plus the motion video). Requires a video source. */
    photo_live?: boolean
+}
+
+async function thumbnailToJpeg(source: string | Buffer): Promise<Buffer> {
+   const buffer = await getBuffer(source)
+   const mime = await mimeOf(buffer)
+   return mime === 'image/jpeg' ? buffer : toJpeg(buffer)
 }
 
 /**
@@ -42,9 +48,42 @@ export async function sendFile(
    const quoted = quotedOf(m)
    const sendOptions = quoted ? { quoted } : {}
    const viewOnce = options.viewOnce ? { viewOnce: true } : {}
+   const thumbnail = options.thumbnail ? await thumbnailToJpeg(options.thumbnail) : undefined
+   // Baileys types jpegThumbnail as a string, but WhatsApp expects the raw JPEG bytes.
+   const thumb = thumbnail ? { jpegThumbnail: thumbnail } : {}
+
+   if (options.photo_live) {
+      const isVideo =
+         (detected?.mime ?? '').startsWith('video/') ||
+         (options.mimetype ?? '').startsWith('video/')
+      if (!isVideo) {
+         throw new ZirconiumError('photo_live requires a video source.', 'UNSUPPORTED_MEDIA')
+      }
+      const frame = await toJpeg(buffer)
+      const photoMessage = await sock.sendMessage(
+         chat,
+         { image: frame, caption, ...thumb } as unknown as AnyMessageContent,
+         sendOptions
+      )
+      if (!photoMessage) return undefined
+      await sock.sendMessage(
+         chat,
+         {
+            video: buffer,
+            association: { type: 'MOTION_PHOTO', parent: photoMessage },
+            ...thumb
+         } as unknown as AnyMessageContent,
+         sendOptions
+      )
+      return photoMessage
+   }
 
    if (!options.document && mimetype.startsWith('image/')) {
-      return sock.sendMessage(chat, { image: buffer, caption, ...viewOnce }, sendOptions)
+      return sock.sendMessage(
+         chat,
+         { image: buffer, caption, ...thumb, ...viewOnce } as unknown as AnyMessageContent,
+         sendOptions
+      )
    }
    if (!options.document && mimetype.startsWith('video/')) {
       return sock.sendMessage(
@@ -54,8 +93,9 @@ export async function sendFile(
             caption,
             gifPlayback: options.gifPlayback,
             seconds: options.seconds,
+            ...thumb,
             ...viewOnce
-         },
+         } as unknown as AnyMessageContent,
          sendOptions
       )
    }
@@ -89,7 +129,14 @@ export async function sendFile(
    }
    return sock.sendMessage(
       chat,
-      { document: buffer, mimetype, fileName: name, caption, ...viewOnce },
+      {
+         document: buffer,
+         mimetype,
+         fileName: name,
+         caption,
+         ...thumb,
+         ...viewOnce
+      } as unknown as AnyMessageContent,
       sendOptions
    )
 }

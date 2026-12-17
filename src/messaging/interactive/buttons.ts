@@ -40,7 +40,11 @@ export interface IAMessageOptions {
    footer?: string
    /** Header media (image or video). */
    media?: string | Buffer
-   /** Reserved: product style is not implemented yet. */
+   /**
+    * Request the version 2 (product style) rendering, which shows the media header when media is
+    * provided. Best effort: WhatsApp currently renders version 1 only, so this may have no visible
+    * effect.
+    */
    v2?: boolean
    /** Turn the buttons into a selectable list under one button. */
    multiple?: {
@@ -93,7 +97,10 @@ export async function sendIAMessage(
          ...(options.content ? { body: options.content } : {}),
          ...(options.footer ? { footer: options.footer } : {}),
          ...(header ? { header } : {}),
-         nativeFlow: { buttons: nativeButtons }
+         nativeFlow: {
+            buttons: nativeButtons,
+            ...(options.v2 ? { messageVersion: 2 } : {})
+         }
       }
    }, quoted ? { quoted } : {})
 }

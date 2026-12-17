@@ -69,4 +69,38 @@ describe('sendMessageModify thumbnails', () => {
          url: 'https://thumb'
       })
    })
+
+   it('renders an external ad reply when ads is set', async () => {
+      const { sock, sent } = fakeSocket()
+      await sendMessageModify(sock, 'chat', 'look', undefined, {
+         title: 'Example',
+         url: 'https://example.com',
+         thumbnail: JPEG,
+         ads: false,
+         largeThumb: true
+      })
+      expect(sent[0]!.content.linkPreview).toBeUndefined()
+      expect(sent[0]!.content.contextInfo.externalAdReply).toMatchObject({
+         title: 'Example',
+         body: 'look',
+         sourceUrl: 'https://example.com',
+         thumbnail: JPEG,
+         renderLargerThumbnail: true,
+         showAdAttribution: false
+      })
+      expect(mocks.prepare).not.toHaveBeenCalled()
+   })
+
+   it('honors type preview-link over ads', async () => {
+      const { sock, sent } = fakeSocket()
+      await sendMessageModify(sock, 'chat', 'look', undefined, {
+         title: 'Example',
+         url: 'https://example.com',
+         thumbnail: JPEG,
+         ads: true,
+         type: 'preview-link'
+      })
+      expect(sent[0]!.content.linkPreview).toBeTruthy()
+      expect(sent[0]!.content.contextInfo).toBeUndefined()
+   })
 })

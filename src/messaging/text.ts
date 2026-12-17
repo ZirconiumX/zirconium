@@ -104,8 +104,17 @@ export interface ModifyOptions extends TextOptions {
    url?: string
    /** Upload the thumbnail as high quality media instead of a small inline preview. */
    largeThumb?: boolean
-   /** Reserved: currently no effect. */
+   /**
+    * Render an external ad reply card instead of a link preview.
+    * `true` shows the ad attribution, `false` hides it.
+    */
    ads?: boolean
+   /** Force the link preview rendering even when `ads` is set. */
+   type?: 'preview-link'
+   /** Reserved: preview aspect ratio. */
+   ratio?: 'landscape' | 'portrait' | 'square'
+   /** Reserved: preview icon. */
+   icon?: string
 }
 
 async function thumbnailToJpeg(source: string | Buffer): Promise<Buffer> {
@@ -126,6 +135,28 @@ export async function sendMessageModify(
 ): Promise<WAMessage | undefined> {
    const url = options.url ?? ''
    const jpegThumbnail = options.thumbnail ? await thumbnailToJpeg(options.thumbnail) : undefined
+   const quoted = quotedOf(m)
+   const sendOptions = {
+      ...(quoted ? { quoted } : {}),
+      ...(options.mentions ? { mentions: options.mentions } : {})
+   }
+
+   if (options.ads !== undefined && options.type !== 'preview-link') {
+      return sock.sendMessage(chat, {
+         text,
+         contextInfo: {
+            externalAdReply: {
+               title: options.title ?? '',
+               body: text,
+               ...(url ? { sourceUrl: url } : {}),
+               ...(jpegThumbnail ? { thumbnail: jpegThumbnail } : {}),
+               renderLargerThumbnail: Boolean(options.largeThumb),
+               showAdAttribution: Boolean(options.ads)
+            }
+         }
+      }, sendOptions)
+   }
+
    const linkPreview: WAUrlInfo = {
       'canonical-url': url,
       'matched-text': url,
@@ -141,11 +172,7 @@ export async function sendMessageModify(
       )
       if (prepared.imageMessage) linkPreview.highQualityThumbnail = prepared.imageMessage
    }
-   const quoted = quotedOf(m)
-   return sock.sendMessage(chat, { text, linkPreview }, {
-      ...(quoted ? { quoted } : {}),
-      ...(options.mentions ? { mentions: options.mentions } : {})
-   })
+   return sock.sendMessage(chat, { text, linkPreview }, sendOptions)
 }
 
 function fakeQuoted(chat: string, text: string): WAMessage {

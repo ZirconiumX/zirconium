@@ -26,7 +26,7 @@ await client.sendMessageModify(chat, 'Check this', m, {
 })
 ```
 
-`largeThumb: true` uploads the thumbnail as high quality media. `ads` is reserved for a later phase.
+`largeThumb: true` uploads the thumbnail as high quality media. `ads` switches to an external ad reply card (`showAdAttribution` follows the value); add `type: 'preview-link'` to force the link preview instead. `ratio` and `icon` are reserved.
 
 ### Fake quotes
 
@@ -60,6 +60,12 @@ await client.sendFile(chat, './photo.jpg', '', '', m, { viewOnce: true })
 // video note (max 10 s)
 await client.sendPtv(chat, './video.mp4', m)
 
+// custom thumbnail for image/video/document
+await client.sendFile(chat, './photo.jpg', 'photo.jpg', 'Caption', m, { thumbnail: './thumb.jpg' })
+
+// live photo: first frame as image plus the video as its motion part (best effort)
+await client.sendFile(chat, './clip.mp4', 'clip.mp4', 'Caption', m, { photo_live: true })
+
 // album: one parent message plus each media item
 await client.sendAlbumMessage(chat, [
    { url: './first.jpg', caption: 'First' },
@@ -74,9 +80,11 @@ Stickers need FFmpeg for non-webp inputs:
 await client.sendSticker(chat, './image.png', m, { packname: 'Pack', author: 'Me' })
 await client.sendSticker(chat, './animation.gif', m) // animated
 await client.sendSticker(chat, './image.webp', m, { sound: './sound.ogg' }) // sticker with sound (1 MB / 30 s max)
+await client.sendSticker(chat, './image.webp', m, { meta: true })    // AI sticker flag
+await client.sendSticker(chat, './image.webp', m, { premium: true }) // premium sticker flag
 ```
 
-Reserved: `thumbnail` and `photo_live` (sendFile), `meta`/`lock`/`premium` (sticker).
+`lock` (sticker) has no documented wire representation and is not supported.
 
 ```js
 // cover art for an mp3/m4a (ID3 APIC / attached picture)
@@ -149,7 +157,7 @@ const ctas = [{
 await client.sendIAMessage(chat, ctas, m, { content: 'Call to action' })
 ```
 
-`v2` is reserved. With `multiple`, the buttons are also collected in a selectable list:
+`v2` requests `messageVersion: 2` (best effort: WhatsApp currently renders v1). With `multiple`, the buttons are also collected in a selectable list:
 
 ```js
 await client.sendIAMessage(chat, buttons, m, {
@@ -193,9 +201,12 @@ await client.replyButton(chat, [
 await client.groupStatus(groupJid, { text: 'Hi!', background: '#FF0000', color: '#222222', font: 6 })
 await client.groupStatus(groupJid, { media: './photo.jpg', caption: 'Photo' })
 await client.groupStatus(groupJid, m.quoted.message) // forward a message as a status
+
+// close friends audience (renders a named list)
+await client.groupStatus(groupJid, { text: 'Hi!' }, { private: { name: 'Inner circle', emoji: '🔥' } })
 ```
 
-`private` (close friends) is reserved.
+The `private` audience is attached to text and media posts; forwarded messages cannot carry it.
 
 ## Rich ("meta") messages
 

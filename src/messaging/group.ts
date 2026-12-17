@@ -1,5 +1,5 @@
 import { fileTypeFromBuffer } from 'file-type'
-import type { WAMessage, WASocket } from 'baileys'
+import { proto, type WAMessage, type WASocket } from 'baileys'
 import { ZirconiumError } from '../core/errors.js'
 import { getBuffer } from '../core/utils.js'
 import { relayContent } from './relay.js'
@@ -17,7 +17,7 @@ export interface GroupStatusContent {
 }
 
 export interface GroupStatusOptions {
-   /** Reserved: close friends audience is not implemented yet. */
+   /** Close friends audience: renders the status as a named list. */
    private?: { name: string, emoji?: string }
 }
 
@@ -37,16 +37,29 @@ function isWAMessage(value: GroupStatusContent | WAMessage): value is WAMessage 
    return 'key' in value && 'message' in value
 }
 
+function audienceContext(options: GroupStatusOptions): proto.IContextInfo | undefined {
+   if (!options.private) return undefined
+   return {
+      statusAudienceMetadata: {
+         audienceType: proto.ContextInfo.StatusAudienceMetadata.AudienceType.CLOSE_FRIENDS,
+         listName: options.private.name,
+         ...(options.private.emoji ? { listEmoji: options.private.emoji } : {})
+      }
+   }
+}
+
 /**
  * Post a group status (text with optional colors, media, or a forwarded message).
+ * The `private` option adds a close friends audience to text and media posts.
  */
 export async function groupStatus(
    sock: WASocket,
    chat: string,
    content: GroupStatusContent | WAMessage,
-   _options: GroupStatusOptions = {}
+   options: GroupStatusOptions = {}
 ): Promise<WAMessage | undefined> {
    const sendOptions = { groupStatus: true } as GroupStatusSendOptions
+   const contextInfo = audienceContext(options)
 
    if (isWAMessage(content)) {
       return sock.sendMessage(chat, { forward: content }, sendOptions)
@@ -56,13 +69,25 @@ export async function groupStatus(
       const buffer = await getBuffer(content.media)
       const mime = (await fileTypeFromBuffer(buffer))?.mime ?? ''
       if (mime.startsWith('image/')) {
-         return sock.sendMessage(chat, { image: buffer, caption: content.caption }, sendOptions)
+         return sock.sendMessage(
+            chat,
+            { image: buffer, caption: content.caption, ...(contextInfo ? { contextInfo } : {}) },
+            sendOptions
+         )
       }
       if (mime.startsWith('video/')) {
-         return sock.sendMessage(chat, { video: buffer, caption: content.caption }, sendOptions)
+         return sock.sendMessage(
+            chat,
+            { video: buffer, caption: content.caption, ...(contextInfo ? { contextInfo } : {}) },
+            sendOptions
+         )
       }
       if (mime.startsWith('audio/')) {
-         return sock.sendMessage(chat, { audio: buffer, ptt: true }, sendOptions)
+         return sock.sendMessage(
+            chat,
+            { audio: buffer, ptt: true, ...(contextInfo ? { contextInfo } : {}) },
+            sendOptions
+         )
       }
       throw new ZirconiumError(
          'Group status media must be an image, video or audio file.',
@@ -78,7 +103,8 @@ export async function groupStatus(
             text: content.text ?? '',
             ...(content.background ? { backgroundArgb: hexToArgb(content.background) } : {}),
             ...(content.color ? { textArgb: hexToArgb(content.color) } : {}),
-            ...(content.font !== undefined ? { font: content.font } : {})
+            ...(content.font !== undefined ? { font: content.font } : {}),
+            ...(contextInfo ? { contextInfo } : {})
          }
       },
       undefined,

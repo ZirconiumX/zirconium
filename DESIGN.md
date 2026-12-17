@@ -619,6 +619,7 @@ Quality gates:
 ## 10. Known limitations
 
 - Advanced message rendering (image polls, rich messages, AI label, group status colors) is implemented against the WhatsApp proto but still needs validation on real devices.
-- Reserved helper options are typed but not yet applied: `ads` (modify), `thumbnail`/`photo_live` (sendFile), `meta`/`lock`/`premium` (sticker), `v2` (IAMessage), `private` (groupStatus).
+- `lock` (sticker), `ratio`/`icon` (modify): the options are typed but have no documented wire representation, so they have no effect.
+- Advanced renderings implemented against the proto but still needing real-device validation: `photo_live`, sticker `meta`/`premium`, `v2` interactive messages, close friends (`private`) group status audiences and `ads` link previews.
 - Media conversion paths require FFmpeg, which is not available in every environment.
 - Database session adapters are covered by the shared store contract and error paths; they have not been exercised against live database servers in CI.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- `sendFile` supports a custom `thumbnail` and best-effort live photos (`photo_live`: still frame plus a `MOTION_PHOTO` association)
+- Stickers support the `meta` (AI sticker) and `premium` flags through the `StickerMessage` proto
+- `sendIAMessage` supports `v2` (`messageVersion: 2`)
+- `groupStatus` supports a close friends audience (`private: { name, emoji }`) through `statusAudienceMetadata`
+- `sendMessageModify` supports `ads`, rendering an external ad reply card, and `type: 'preview-link'`
+- `lock` (sticker) and `ratio`/`icon` (modify) remain unsupported because they have no documented wire representation
+
 ## 0.5.0
 
 - `sendFile` attaches cover art to audio files with the `APIC` option (ID3 APIC for mp3, attached picture for m4a/mp4)
