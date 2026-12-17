@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+   - name: Questions and general help
+     url: https://github.com/ZirconiumX/zirconium/discussions
+     about: Ask usage questions or share ideas in GitHub Discussions.
+   - name: Security vulnerability
+     url: https://github.com/ZirconiumX/zirconium/security/advisories/new
+     about: Report security issues privately. Never open a public issue for them.

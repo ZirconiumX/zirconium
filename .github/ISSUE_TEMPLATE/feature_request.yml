@@ -1,0 +1,61 @@
+name: Feature request
+description: Suggest a new helper, option, adapter or plugin capability
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+   - type: markdown
+     attributes:
+        value: |
+           Thanks for the idea. Describe the problem first, then the solution you have in mind.
+
+   - type: textarea
+     id: problem
+     attributes:
+        label: What problem does this solve?
+        description: The use case, limitation or pain point.
+     validations:
+        required: true
+
+   - type: textarea
+     id: proposal
+     attributes:
+        label: Proposed solution
+        description: The API, helper option, adapter or behavior you would like.
+     validations:
+        required: true
+
+   - type: textarea
+     id: alternatives
+     attributes:
+        label: Alternatives considered
+        description: Workarounds, other libraries, or a different design.
+
+   - type: dropdown
+     id: area
+     attributes:
+        label: Area
+        options:
+           - Messaging helper
+           - Session adapter
+           - Plugin system
+           - Connection
+           - Documentation
+           - Other
+     validations:
+        required: true
+
+   - type: textarea
+     id: context
+     attributes:
+        label: Additional context
+        description: Links, examples from other libraries, screenshots, or a draft implementation.
+
+   - type: checkboxes
+     id: checklist
+     attributes:
+        label: Checklist
+        options:
+           - label: I searched existing issues and this is not a duplicate
+             required: true
+           - label: This request fits the library rather than a full bot framework
+             required: true

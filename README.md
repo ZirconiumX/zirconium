@@ -275,7 +275,14 @@ npm run build
 node example/index.js   # after configuring example/config.json
 ```
 
-The full design and roadmap are in [`DESIGN.md`](./DESIGN.md).
+The full design and roadmap are in [`DESIGN.md`](./DESIGN.md) and [`ROADMAP.md`](./ROADMAP.md), and the generated API reference is in [`docs/api/README.md`](./docs/api/README.md).
+
+More documentation:
+
+- [`docs/migration-from-neoxr.md`](./docs/migration-from-neoxr.md) — coming from `@neoxr/wb`
+- [`docs/migration-from-baileys.md`](./docs/migration-from-baileys.md) — coming from plain Baileys
+- [`docs/compatibility.md`](./docs/compatibility.md) — device compatibility matrix
+- [`docs/socket-config.md`](./docs/socket-config.md) — production socket settings
 
 ## License
 

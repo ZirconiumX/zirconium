@@ -1,0 +1,11 @@
+[**@zirconiumx/zirconium**](../../README.md)
+
+***
+
+[@zirconiumx/zirconium](../../README.md) / [index](../README.md) / CallerContext
+
+# Type Alias: CallerContext
+
+> **CallerContext** = `WACallEvent`
+
+Defined in: [src/types/events.ts:52](https://github.com/ZirconiumX/zirconium/blob/c362ab863f44219e41cf6cae692867a14d995874/src/types/events.ts#L52)

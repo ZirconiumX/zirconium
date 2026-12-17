@@ -30,14 +30,18 @@ Then link the device from WhatsApp: **Linked devices → Link a device**.
 
 ## Commands
 
-| Command           | Plugin               | What it does                                 |
-| ----------------- | -------------------- | -------------------------------------------- |
-| `.menu`, `.help`  | `main/menu.js`       | Lists every loaded command by category       |
-| `.ping`           | `example/ping.js`    | Replies with an animated progress bar        |
-| `.hello`          | `example/hello.js`   | Greets the sender                            |
-| `.buttons`        | `example/buttons.js` | Sends native-flow buttons                    |
-| `.meta`           | `example/meta.js`    | Sends a rich response message                |
-| `.poll Yes \| No` | `example/poll.js`    | Sends a poll; options are split on `\|`      |
-| `.limit`          | `user/limit.js`      | Shows the remaining limit (costs 1)          |
-| `.sticker`, `.s`  | `tools/sticker.js`   | Turns a quoted image or video into a sticker |
-| `thanks`          | `example/thanks.js`  | Non-command plugin: answers a plain "thanks" |
+| Command           | Plugin               | What it does                                          |
+| ----------------- | -------------------- | ----------------------------------------------------- |
+| `.menu`, `.help`  | `main/menu.js`       | Lists every loaded command by category                |
+| `.ping`           | `example/ping.js`    | Replies with an animated progress bar                 |
+| `.hello`          | `example/hello.js`   | Greets the sender                                     |
+| `.buttons`        | `example/buttons.js` | Sends native-flow buttons                             |
+| `.meta`           | `example/meta.js`    | Sends a rich response message                         |
+| `.poll Yes \| No` | `example/poll.js`    | Sends a poll; options are split on `\|`               |
+| `.limit`          | `user/limit.js`      | Shows the remaining limit (costs 1)                   |
+| `.sticker`, `.s`  | `tools/sticker.js`   | Turns a quoted image or video into a sticker          |
+| `.groupinfo`      | `group/groupinfo.js` | Shows the group subject, description and member count |
+| `.setlimit`       | `owner/setlimit.js`  | Sets a limit: `.setlimit 10` or `.setlimit @user 10`  |
+| `thanks`          | `example/thanks.js`  | Non-command plugin: answers a plain "thanks"          |
+
+`.groupinfo` only works in groups; `.setlimit` is owner-only and does not cost a limit.

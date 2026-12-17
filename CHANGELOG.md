@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+- Generated API reference with TypeDoc under `docs/api/`
+- Added migration guides from `@neoxr/wb` and from plain Baileys
+- Added community files: SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, issue and PR templates, release checklist
+- Added a device compatibility matrix (`docs/compatibility.md`)
+- Example bot: group-only and owner-only plugins
+- Excluded the generated API docs from Biome
+
 ## 0.8.0
 
 - `sendFile` gained a `stream` option that hands path/URL media to Baileys without buffering the whole file
