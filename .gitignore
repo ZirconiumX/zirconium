@@ -1,7 +1,8 @@
 node_modules/
 dist/
 coverage/
-session/
+/session/
+example/session/
 .env
 *.log
 *.tgz

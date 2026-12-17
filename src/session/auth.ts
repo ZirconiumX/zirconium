@@ -1,0 +1,55 @@
+import type { AuthenticationState, SignalDataSet, SignalDataTypeMap } from 'baileys'
+import type { Engine } from '../types/engine.js'
+import type { SessionStore } from '../types/session.js'
+
+/**
+ * Build a Baileys AuthenticationState on top of any SessionStore.
+ */
+export async function useStoreAuthState(
+   engine: Engine,
+   store: SessionStore
+): Promise<{ state: AuthenticationState, saveCreds: () => Promise<void> }> {
+   const creds =
+      ((await store.read('creds')) as AuthenticationState['creds'] | null) ?? engine.initAuthCreds()
+
+   const state: AuthenticationState = {
+      creds,
+      keys: {
+         get: async <T extends keyof SignalDataTypeMap>(type: T, ids: string[]) => {
+            const data: { [id: string]: SignalDataTypeMap[T] } = {}
+            await Promise.all(
+               ids.map(async id => {
+                  let value = (await store.read(`${type}-${id}`)) as SignalDataTypeMap[T] | null
+                  if (type === 'app-state-sync-key' && value) {
+                     value = engine.proto.Message.AppStateSyncKeyData.fromObject(
+                        value as Record<string, unknown>
+                     ) as unknown as SignalDataTypeMap[T]
+                  }
+                  data[id] = value as SignalDataTypeMap[T]
+               })
+            )
+            return data
+         },
+         set: async (data: SignalDataSet) => {
+            const tasks: Promise<void>[] = []
+            for (const category in data) {
+               const items = data[category as keyof SignalDataSet] as
+                  | Record<string, unknown>
+                  | undefined
+               if (!items) continue
+               for (const id in items) {
+                  const value = items[id]
+                  const key = `${category}-${id}`
+                  tasks.push(value ? store.write(key, value) : store.delete(key))
+               }
+            }
+            await Promise.all(tasks)
+         }
+      }
+   }
+
+   return {
+      state,
+      saveCreds: () => store.write('creds', state.creds)
+   }
+}
