@@ -9,7 +9,7 @@ import type { Client } from '../src/client.js'
 import { loadPlugins, pluginUrl } from '../src/plugins/loader.js'
 import { executePlugins } from '../src/plugins/executor.js'
 import { PluginRegistry } from '../src/plugins/registry.js'
-import { serializeMessage } from '../src/serialize.js'
+import { serializeMessage } from '../src/message/serialize.js'
 import type { MessageContext } from '../src/types/message.js'
 
 let directory: string

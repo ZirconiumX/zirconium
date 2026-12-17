@@ -1,6 +1,6 @@
 import { isJidGroup, isJidStatusBroadcast, proto, type WAMessageKey } from 'baileys'
 import type { Client } from './client.js'
-import { serializeMessage } from './serialize.js'
+import { serializeMessage } from './message/serialize.js'
 import type { GroupContext, MessageDeleteContext } from './types/events.js'
 
 const GROUP_ACTIONS = {
