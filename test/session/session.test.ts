@@ -108,7 +108,9 @@ describe('resolveEngine', () => {
    })
 
    it('rejects engines without the required surface', () => {
-      expect(() => resolveEngine([{ makeWASocket: () => {} }])).toThrowError(/No valid Baileys engine/)
+      expect(() => resolveEngine([{ makeWASocket: () => {} }])).toThrowError(
+         /No valid Baileys engine/
+      )
    })
 })
 

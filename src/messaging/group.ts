@@ -1,5 +1,5 @@
-import { fileTypeFromBuffer } from 'file-type'
 import { proto, type WAMessage, type WASocket } from 'baileys'
+import { fileTypeFromBuffer } from 'file-type'
 import { ZirconiumError } from '../core/errors.js'
 import { getBuffer } from '../core/utils.js'
 import { relayContent } from './relay.js'
@@ -18,7 +18,7 @@ export interface GroupStatusContent {
 
 export interface GroupStatusOptions {
    /** Close friends audience: renders the status as a named list. */
-   private?: { name: string, emoji?: string }
+   private?: { name: string; emoji?: string }
 }
 
 /**

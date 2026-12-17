@@ -8,7 +8,7 @@ import type { SessionStore } from './types.js'
 export async function useStoreAuthState(
    engine: Engine,
    store: SessionStore
-): Promise<{ state: AuthenticationState, saveCreds: () => Promise<void> }> {
+): Promise<{ state: AuthenticationState; saveCreds: () => Promise<void> }> {
    const creds =
       ((await store.read('creds')) as AuthenticationState['creds'] | null) ?? engine.initAuthCreds()
 
@@ -16,7 +16,7 @@ export async function useStoreAuthState(
       get: async <T extends keyof SignalDataTypeMap>(type: T, ids: string[]) => {
          const data: { [id: string]: SignalDataTypeMap[T] } = {}
          await Promise.all(
-            ids.map(async id => {
+            ids.map(async (id) => {
                let value = (await store.read(`${type}-${id}`)) as SignalDataTypeMap[T] | null
                if (type === 'app-state-sync-key' && value) {
                   value = engine.proto.Message.AppStateSyncKeyData.create(
@@ -45,8 +45,9 @@ export async function useStoreAuthState(
       }
    }
 
-   if (store.listIds) {
-      keys.listIds = type => store.listIds!(type)
+   const listIds = store.listIds
+   if (listIds) {
+      keys.listIds = (type) => listIds.call(store, type)
    }
 
    const state: AuthenticationState = { creds, keys }

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { WAMessage, WASocket } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import {
    addStickerMetadata,
    hasFfmpeg,
@@ -11,7 +11,7 @@ import { sendSticker } from '../../src/messaging/sticker.js'
 import { reply, sendMessageModify, sendReact } from '../../src/messaging/text.js'
 
 function fakeSocket() {
-   const calls: { jid: string, content: any, options: any }[] = []
+   const calls: { jid: string; content: any; options: any }[] = []
    const sock = {
       sendMessage: vi.fn(async (jid: string, content: any, options: any) => {
          calls.push({ jid, content, options })

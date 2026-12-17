@@ -3,11 +3,11 @@ import type {
    LIDMapping,
    MessageUserReceipt,
    PresenceData,
+   proto,
    RequestJoinAction,
    RequestJoinMethod,
    WACallEvent,
-   WAMessageKey,
-   proto
+   WAMessageKey
 } from 'baileys'
 
 export interface MessageDeleteContext {

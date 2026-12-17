@@ -1,13 +1,14 @@
 import type { NativeFlowButton, WAMessage, WASocket } from 'baileys'
 import { ZirconiumError } from '../../core/errors.js'
-import { quotedOf, type QuotedLike } from '../quote.js'
+import { type QuotedLike, quotedOf } from '../quote.js'
 import { buttonParams, buttonsOf, mediaHeader, type RawButton } from './shared.js'
 
 const CALL_TO_ACTION_TYPES = new Set(['cta_url', 'cta_call', 'cta_copy'])
 
 function isCallToAction(button: NativeFlowButton): boolean {
-   const kind = (button as { type?: string, name?: string }).type
-      ?? (button as { type?: string, name?: string }).name
+   const kind =
+      (button as { type?: string; name?: string }).type ??
+      (button as { type?: string; name?: string }).name
    return typeof kind === 'string' && CALL_TO_ACTION_TYPES.has(kind)
 }
 
@@ -92,15 +93,19 @@ export async function sendIAMessage(
         ? { title: options.header }
         : undefined
    const quoted = quotedOf(m)
-   return sock.sendMessage(chat, {
-      interactive: {
-         ...(options.content ? { body: options.content } : {}),
-         ...(options.footer ? { footer: options.footer } : {}),
-         ...(header ? { header } : {}),
-         nativeFlow: {
-            buttons: nativeButtons,
-            ...(options.v2 ? { messageVersion: 2 } : {})
+   return sock.sendMessage(
+      chat,
+      {
+         interactive: {
+            ...(options.content ? { body: options.content } : {}),
+            ...(options.footer ? { footer: options.footer } : {}),
+            ...(header ? { header } : {}),
+            nativeFlow: {
+               buttons: nativeButtons,
+               ...(options.v2 ? { messageVersion: 2 } : {})
+            }
          }
-      }
-   }, quoted ? { quoted } : {})
+      },
+      quoted ? { quoted } : {}
+   )
 }

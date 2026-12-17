@@ -1,9 +1,9 @@
 import { EventEmitter } from 'node:events'
+import { proto, type WAMessage, type WASocket } from 'baileys'
 import { pino } from 'pino'
 import { describe, expect, it, vi } from 'vitest'
-import { proto, type WAMessage, type WASocket } from 'baileys'
-import { attachEvents } from '../../src/message/events.js'
 import type { Client } from '../../src/core/client.js'
+import { attachEvents } from '../../src/message/events.js'
 import type { ConnectionOpts } from '../../src/types/options.js'
 
 function setup() {
@@ -90,7 +90,9 @@ describe('attachEvents', () => {
       const polled = vi.fn()
       client.on('poll', polled)
       const key = { remoteJid: '628123@s.whatsapp.net', id: 'POLL', fromMe: false }
-      ev.emit('messages.update', [{ key, update: { pollUpdates: [{ pollUpdateMessageKey: key }] } }])
+      ev.emit('messages.update', [
+         { key, update: { pollUpdates: [{ pollUpdateMessageKey: key }] } }
+      ])
       expect(polled).toHaveBeenCalledWith(
          expect.objectContaining({ key, updates: [{ pollUpdateMessageKey: key }] })
       )
@@ -145,7 +147,9 @@ describe('attachEvents', () => {
       client.on('presence.update', presence)
       client.on('lid-mapping', lid)
 
-      ev.emit('call', [{ id: 'CALL1', chatId: '628123@s.whatsapp.net', from: '628123@s.whatsapp.net' }])
+      ev.emit('call', [
+         { id: 'CALL1', chatId: '628123@s.whatsapp.net', from: '628123@s.whatsapp.net' }
+      ])
       ev.emit('presence.update', { id: '628123@s.whatsapp.net', presences: {} })
       ev.emit('lid-mapping.update', { pn: '628123@s.whatsapp.net', lid: '123@lid' })
 

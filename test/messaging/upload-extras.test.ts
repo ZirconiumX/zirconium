@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { WAMessage, WASocket } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import { hasFfmpeg, runFfmpeg, sendFile } from '../../src/messaging/media/index.js'
 
 const CHAT = '628123@s.whatsapp.net'
@@ -14,7 +14,7 @@ const PNG = Buffer.from(
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01])
 
 function fakeSocket() {
-   const calls: { jid: string, content: any, options: any }[] = []
+   const calls: { jid: string; content: any; options: any }[] = []
    const sent: WAMessage[] = []
    const sock = {
       sendMessage: vi.fn(async (jid: string, content: any, options: any) => {
@@ -44,10 +44,7 @@ describe('sendFile extras', () => {
    it.skipIf(!ffmpegAvailable)(
       'sends a live photo as a still frame followed by an associated video',
       async () => {
-         const video = await runFfmpeg(
-            ['-frames:v', '1', '-c:v', 'libx264', '-f', 'matroska'],
-            PNG
-         )
+         const video = await runFfmpeg(['-frames:v', '1', '-c:v', 'libx264', '-f', 'matroska'], PNG)
          const { sock, calls } = fakeSocket()
          const photo = await sendFile(sock, CHAT, video, 'live.mkv', 'live', undefined, {
             photo_live: true

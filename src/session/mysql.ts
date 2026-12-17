@@ -1,6 +1,6 @@
-import type { SessionStore } from './types.js'
 import { assertConfig, escapeLike, loadAdapter, sessionKey } from './adapter.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
+import type { SessionStore } from './types.js'
 
 interface MySqlPool {
    query(sql: string, params?: unknown[]): Promise<[Record<string, unknown>[], unknown]>
@@ -8,8 +8,8 @@ interface MySqlPool {
 }
 
 type MySqlModule = {
-   default?: { createPool(options: { uri: string }): MySqlPool };
-   createPool?: (options: { uri: string }) => MySqlPool;
+   default?: { createPool(options: { uri: string }): MySqlPool }
+   createPool?: (options: { uri: string }) => MySqlPool
 }
 
 /**

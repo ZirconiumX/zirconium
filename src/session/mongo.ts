@@ -1,5 +1,5 @@
-import type { SessionStore } from './types.js'
 import { assertConfig, loadAdapter, sessionKey } from './adapter.js'
+import type { SessionStore } from './types.js'
 
 const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 

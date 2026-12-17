@@ -1,9 +1,9 @@
 import { jidDecode } from 'baileys'
-import { Config } from '../core/config.js'
 import type { Client } from '../core/client.js'
+import { Config } from '../core/config.js'
 import type { MessageContext } from '../types/message.js'
-import type { Plugin, PluginContext } from './types.js'
 import type { PluginRegistry } from './registry.js'
+import type { Plugin, PluginContext } from './types.js'
 
 /**
  * Simple limit backend the bot can provide (database, cache, ...).
@@ -31,9 +31,9 @@ export function isOwner(m: MessageContext, owners: string | string[]): boolean {
    )
    const numbers = candidates
       // jidDecode strips the device suffix; fall back to the local part for non-JIDs.
-      .map(jid => jidDecode(jid)?.user ?? jid.split('@')[0]?.split(':')[0])
+      .map((jid) => jidDecode(jid)?.user ?? jid.split('@')[0]?.split(':')[0])
       .filter((user): user is string => Boolean(user))
-   return list.some(owner => {
+   return list.some((owner) => {
       const number = String(owner).replace(/\D/g, '')
       return number.length > 0 && numbers.includes(number)
    })
@@ -118,10 +118,7 @@ async function runPlugin(
  * Parse an incoming message and run the matching command plugin,
  * or the non-command plugins when nothing matches.
  */
-export async function executePlugins(
-   m: MessageContext,
-   options: ExecutorOptions
-): Promise<void> {
+export async function executePlugins(m: MessageContext, options: ExecutorOptions): Promise<void> {
    const prefixes = options.prefixes?.length ? options.prefixes : Config.prefixes
    const first = m.body.charAt(0)
    const prefix = prefixes.includes(first) ? first : ''

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import { proto, type WAMessage, type WASocket } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import { sendContact } from '../../src/messaging/contact.js'
 import { copyNForward } from '../../src/messaging/forward.js'
 import { groupStatus } from '../../src/messaging/group.js'
@@ -22,8 +22,8 @@ const quoted = {
 } as WAMessage
 
 function fakeSocket() {
-   const sent: { jid: string, content: any, options: any }[] = []
-   const relayed: { jid: string, message: any, options: any }[] = []
+   const sent: { jid: string; content: any; options: any }[] = []
+   const relayed: { jid: string; message: any; options: any }[] = []
    const sock = {
       user: { id: '628111:1@s.whatsapp.net' },
       sendMessage: vi.fn(async (jid: string, content: any, options: any) => {
@@ -128,12 +128,17 @@ describe('interactive helpers', () => {
       expect(sent[0]!.options.quoted).toBe(quoted)
    })
 
-  it('adds a selectable list when multiple is set', async () => {
+   it('adds a selectable list when multiple is set', async () => {
       const { sock, sent } = fakeSocket()
       await sendIAMessage(
          sock,
          'chat',
-         [{ name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Owner', id: '.owner' }) }],
+         [
+            {
+               name: 'quick_reply',
+               buttonParamsJson: JSON.stringify({ display_text: 'Owner', id: '.owner' })
+            }
+         ],
          undefined,
          { multiple: { list_title: 'Menu', button_title: 'Tap!' } }
       )
@@ -245,9 +250,7 @@ describe('meta messages', () => {
          { title: 'Title' }
       )
       const rich = relayed[0]!.message.richResponseMessage
-      expect(rich.messageType).toBe(
-         proto.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD
-      )
+      expect(rich.messageType).toBe(proto.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD)
       const types = rich.submessages.map((sub: any) => sub.messageType)
       expect(types).toContain(proto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_TEXT)
       expect(types).toContain(proto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_CODE)
@@ -288,8 +291,6 @@ describe('text parity helpers', () => {
       await sendFromAI(sock, 'chat', 'Hi!', quoted)
       const message = relayed[0]!.message
       expect(message.extendedTextMessage.text).toBe('Hi!')
-      expect(message.messageContextInfo.botMetadata.invokerJid).toBe(
-         '628111:1@s.whatsapp.net'
-      )
+      expect(message.messageContextInfo.botMetadata.invokerJid).toBe('628111:1@s.whatsapp.net')
    })
 })

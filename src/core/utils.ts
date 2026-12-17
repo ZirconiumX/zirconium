@@ -5,7 +5,7 @@ import { fileTypeFromBuffer } from 'file-type'
  * Wait for the given number of milliseconds.
  */
 export function sleep(ms: number): Promise<void> {
-   return new Promise(resolve => setTimeout(resolve, ms))
+   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 /**
@@ -48,7 +48,8 @@ export async function getBuffer(source: string | Buffer): Promise<Buffer> {
    if (Buffer.isBuffer(source)) return source
    if (isUrl(source)) {
       const response = await fetch(source)
-      if (!response.ok) throw new Error(`Failed to fetch ${source}: ${response.status} ${response.statusText}`)
+      if (!response.ok)
+         throw new Error(`Failed to fetch ${source}: ${response.status} ${response.statusText}`)
       return Buffer.from(await response.arrayBuffer())
    }
    return readFile(source)

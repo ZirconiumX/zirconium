@@ -1,6 +1,6 @@
-import type { SessionStore } from './types.js'
 import { assertConfig, escapeLike, loadAdapter, sessionKey } from './adapter.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
+import type { SessionStore } from './types.js'
 
 interface PgPool {
    query(sql: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>
@@ -8,8 +8,8 @@ interface PgPool {
 }
 
 type PgModule = {
-   default?: { Pool: new (options: { connectionString: string }) => PgPool };
-   Pool?: new (options: { connectionString: string }) => PgPool;
+   default?: { Pool: new (options: { connectionString: string }) => PgPool }
+   Pool?: new (options: { connectionString: string }) => PgPool
 }
 
 /**
@@ -67,9 +67,10 @@ export class PostgresSessionStore implements SessionStore {
    }
 
    async clear(): Promise<void> {
-      await this.pool.query("DELETE FROM zirconium_sessions WHERE session_key LIKE $1 ESCAPE '\\'", [
-         `${escapeLike(this.prefix)}:%`
-      ])
+      await this.pool.query(
+         "DELETE FROM zirconium_sessions WHERE session_key LIKE $1 ESCAPE '\\'",
+         [`${escapeLike(this.prefix)}:%`]
+      )
    }
 
    async close(): Promise<void> {

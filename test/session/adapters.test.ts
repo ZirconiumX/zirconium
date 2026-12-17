@@ -101,7 +101,11 @@ describe.skipIf(!hasNodeSqlite)('sqlite session', () => {
 })
 
 describe('optional session adapters', () => {
-   const cases: { type: 'mongo' | 'redis' | 'postgres' | 'mysql', module: string, config: string }[] = [
+   const cases: {
+      type: 'mongo' | 'redis' | 'postgres' | 'mysql'
+      module: string
+      config: string
+   }[] = [
       { type: 'mongo', module: 'mongodb', config: 'mongodb://localhost:27017' },
       { type: 'redis', module: 'ioredis', config: 'redis://localhost:6379' },
       { type: 'postgres', module: 'pg', config: 'postgres://localhost/test' },

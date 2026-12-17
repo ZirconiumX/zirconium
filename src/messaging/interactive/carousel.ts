@@ -1,15 +1,10 @@
-import type {
-   InteractiveCarouselCard,
-   InteractiveHeader,
-   WAMessage,
-   WASocket
-} from 'baileys'
+import type { InteractiveCarouselCard, InteractiveHeader, WAMessage, WASocket } from 'baileys'
 import { ZirconiumError } from '../../core/errors.js'
-import { quotedOf, type QuotedLike } from '../quote.js'
+import { type QuotedLike, quotedOf } from '../quote.js'
 import { buttonsOf, mediaHeader, type RawButton } from './shared.js'
 
 export interface CarouselCard {
-   header?: { imageMessage?: string | Buffer, videoMessage?: string | Buffer }
+   header?: { imageMessage?: string | Buffer; videoMessage?: string | Buffer }
    body?: { text?: string }
    footer?: string
    nativeFlowMessage?: { buttons?: RawButton[] }
@@ -29,7 +24,7 @@ export async function sendCarousel(
    options: { content?: string } = {}
 ): Promise<WAMessage | undefined> {
    const converted: InteractiveCarouselCard[] = await Promise.all(
-      cards.map(async card => {
+      cards.map(async (card) => {
          const media = card.header?.imageMessage ?? card.header?.videoMessage ?? card.image
          if (!media) {
             throw new ZirconiumError(
@@ -48,10 +43,14 @@ export async function sendCarousel(
       })
    )
    const quoted = quotedOf(m)
-   return sock.sendMessage(chat, {
-      interactive: {
-         ...(options.content ? { body: options.content } : {}),
-         carousel: { cards: converted }
-      }
-   }, quoted ? { quoted } : {})
+   return sock.sendMessage(
+      chat,
+      {
+         interactive: {
+            ...(options.content ? { body: options.content } : {}),
+            carousel: { cards: converted }
+         }
+      },
+      quoted ? { quoted } : {}
+   )
 }

@@ -9,14 +9,14 @@ Status: **v0.1.0** — design finalized and implemented (see `CHANGELOG.md`).
 
 ## 1. Fixed decisions
 
-| Topic | Decision |
-| --- | --- |
-| Language | TypeScript, ESM output plus `.d.ts` declarations |
-| Package name | `@zirconiumx/zirconium` |
-| API target | Full parity with the `@neoxr/wb` v6 feature set |
+| Topic           | Decision                                               |
+| --------------- | ------------------------------------------------------ |
+| Language        | TypeScript, ESM output plus `.d.ts` declarations       |
+| Package name    | `@zirconiumx/zirconium`                                |
+| API target      | Full parity with the `@neoxr/wb` v6 feature set        |
 | Session storage | Pluggable backends behind one `SessionStore` interface |
-| Runtime | Node.js >= 20 |
-| Module system | ESM only |
+| Runtime         | Node.js >= 20                                          |
+| Module system   | ESM only                                               |
 
 ## 2. Goals and non-goals
 
@@ -154,25 +154,25 @@ import { Client } from '@zirconiumx/zirconium'
 const client = new Client(connectionOpts, baileysOpts)
 ```
 
-| Member | Type | Description |
-| --- | --- | --- |
-| `client.sock` | `WASocket` | Raw Baileys socket |
-| `client.ev` | `WASocket['ev']` | Raw Baileys event emitter |
-| `client.socket` | `WASocket` (getter) | Throws `NOT_CONNECTED` when there is no socket |
-| `client.options` | `ConnectionOpts` | Effective connection options |
-| `client.setting` | `Record<string, unknown>` | Bot settings from `opts.setting` |
-| `client.plugins` | `PluginRegistry` | Loaded plugins |
-| `client.context` | `Record<string, unknown>` | Extra values injected into every plugin context |
-| `client.limits` | `LimitStore \| undefined` | Optional limit backend used by plugins |
-| `client.logger` | `Logger` | Pino logger |
-| `client.ready` | `boolean` | Connection state |
-| `client.user` | `Contact \| undefined` | Bot account once connected |
-| `client.connect()` | `Promise<void>` | Called automatically; may be called again |
-| `client.close()` | `void` | Closes the socket, keeps the session |
-| `client.logout()` | `Promise<void>` | Logs out and clears the session |
-| `client.loadPlugins()` | `Promise<string[]>` | Loads plugins from `plugsdir` |
-| `client.reload()` | `Promise<string[]>` | Clears and reloads every plugin |
-| `client.on(event, cb)` | `this` | Typed semantic events |
+| Member                 | Type                      | Description                                     |
+| ---------------------- | ------------------------- | ----------------------------------------------- |
+| `client.sock`          | `WASocket`                | Raw Baileys socket                              |
+| `client.ev`            | `WASocket['ev']`          | Raw Baileys event emitter                       |
+| `client.socket`        | `WASocket` (getter)       | Throws `NOT_CONNECTED` when there is no socket  |
+| `client.options`       | `ConnectionOpts`          | Effective connection options                    |
+| `client.setting`       | `Record<string, unknown>` | Bot settings from `opts.setting`                |
+| `client.plugins`       | `PluginRegistry`          | Loaded plugins                                  |
+| `client.context`       | `Record<string, unknown>` | Extra values injected into every plugin context |
+| `client.limits`        | `LimitStore \| undefined` | Optional limit backend used by plugins          |
+| `client.logger`        | `Logger`                  | Pino logger                                     |
+| `client.ready`         | `boolean`                 | Connection state                                |
+| `client.user`          | `Contact \| undefined`    | Bot account once connected                      |
+| `client.connect()`     | `Promise<void>`           | Called automatically; may be called again       |
+| `client.close()`       | `void`                    | Closes the socket, keeps the session            |
+| `client.logout()`      | `Promise<void>`           | Logs out and clears the session                 |
+| `client.loadPlugins()` | `Promise<string[]>`       | Loads plugins from `plugsdir`                   |
+| `client.reload()`      | `Promise<string[]>`       | Clears and reloads every plugin                 |
+| `client.on(event, cb)` | `this`                    | Typed semantic events                           |
 
 Messaging helpers are also `Client` methods (see 5.5), for example `client.reply(...)` and `client.sendFile(...)`.
 
@@ -194,20 +194,20 @@ interface ConnectionOpts {
    pairing?: {
       state: boolean
       number: string | number
-      code?: string              // 8 alphanumeric characters
+      code?: string // 8 alphanumeric characters
    }
    multiple?: boolean
    create_session?: {
       type: SessionType
-      session: string           // folder name or key prefix
-      config?: unknown          // connection string for database adapters
+      session: string // folder name or key prefix
+      config?: unknown // connection string for database adapters
       number?: string | number
       owner?: string | number
    }
    setting?: Record<string, unknown>
-   engines: unknown[]           // [baileys] or another compatible fork
-   plugsdir?: string            // defaults to 'plugins'
-   prefixes?: string[]          // defaults to Config.prefixes
+   engines: unknown[] // [baileys] or another compatible fork
+   plugsdir?: string // defaults to 'plugins'
+   prefixes?: string[] // defaults to Config.prefixes
    debug: boolean
 }
 ```
@@ -220,45 +220,47 @@ Behavior:
 - `stealth` maps to a best-effort browser/device profile and is documented as fragile.
 - `bypass_disappearing` makes helper replies non-disappearing (`ephemeralExpiration: 0`).
 
+Naming convention: `ConnectionOpts` mirrors `@neoxr/wb` (snake_case), while messaging helper options are camelCase.
+
 ### 5.3 Events
 
 Semantic events emitted by `attachEvents`:
 
 ```ts
 client.on('connect', () => {})
-client.on('pairing', code => {})              // pairing code for login
-client.on('qr', qrString => {})               // when pairing.state = false
-client.on('error', err => {})
+client.on('pairing', (code) => {}) // pairing code for login
+client.on('qr', (qrString) => {}) // when pairing.state = false
+client.on('error', (err) => {})
 client.on('ready', () => {})
-client.on('stories', ctx => {})
-client.on('message', ctx => {})               // MessageContext
-client.on('message.delete', ctx => {})
-client.on('message.receipt', ctx => {})
-client.on('group.add', ctx => {})
-client.on('group.remove', ctx => {})
-client.on('group.promote', ctx => {})
-client.on('group.demote', ctx => {})
-client.on('group.request', ctx => {})
-client.on('caller', ctx => {})
-client.on('poll', ctx => {})
-client.on('presence.update', ctx => {})
-client.on('lid-mapping', ctx => {})
+client.on('stories', (ctx) => {})
+client.on('message', (ctx) => {}) // MessageContext
+client.on('message.delete', (ctx) => {})
+client.on('message.receipt', (ctx) => {})
+client.on('group.add', (ctx) => {})
+client.on('group.remove', (ctx) => {})
+client.on('group.promote', (ctx) => {})
+client.on('group.demote', (ctx) => {})
+client.on('group.request', (ctx) => {})
+client.on('caller', (ctx) => {})
+client.on('poll', (ctx) => {})
+client.on('presence.update', (ctx) => {})
+client.on('lid-mapping', (ctx) => {})
 ```
 
 Internal mapping:
 
-| Semantic event | Baileys source |
-| --- | --- |
-| `message` | `messages.upsert` (`type === 'notify'`), after serialization |
-| `stories` | `messages.upsert` for `status@broadcast` |
-| `message.delete` | `messages.update` with a revoke protocol message or stub type |
-| `message.receipt` | `message-receipt.update` |
-| `group.add/remove/promote/demote` | `group-participants.update` |
-| `group.request` | `group.join-request` |
-| `caller` | `call` |
-| `poll` | `messages.update` carrying `pollUpdates` |
-| `presence.update` | `presence.update` |
-| `lid-mapping` | `lid-mapping.update` |
+| Semantic event                    | Baileys source                                                |
+| --------------------------------- | ------------------------------------------------------------- |
+| `message`                         | `messages.upsert` (`type === 'notify'`), after serialization  |
+| `stories`                         | `messages.upsert` for `status@broadcast`                      |
+| `message.delete`                  | `messages.update` with a revoke protocol message or stub type |
+| `message.receipt`                 | `message-receipt.update`                                      |
+| `group.add/remove/promote/demote` | `group-participants.update`                                   |
+| `group.request`                   | `group.join-request`                                          |
+| `caller`                          | `call`                                                        |
+| `poll`                            | `messages.update` carrying `pollUpdates`                      |
+| `presence.update`                 | `presence.update`                                             |
+| `lid-mapping`                     | `lid-mapping.update`                                          |
 
 Every raw Baileys event remains available through `client.ev`.
 
@@ -271,8 +273,8 @@ interface MessageContext {
    // identity
    key: WAMessageKey
    id: string
-   chat: string                 // remoteJid
-   sender: string               // participant ?? remoteJid
+   chat: string // remoteJid
+   sender: string // participant ?? remoteJid
    fromMe: boolean
    isGroup: boolean
    isBot: boolean
@@ -282,10 +284,10 @@ interface MessageContext {
 
    // content
    message: WAMessage
-   msg: unknown                 // unwrapped content
-   mtype: string                // 'conversation' | 'imageMessage' | ...
-   text: string                 // caption or conversation
-   body: string                 // full text used for command parsing
+   msg: unknown // unwrapped content
+   mtype: string // 'conversation' | 'imageMessage' | ...
+   text: string // caption or conversation
+   body: string // full text used for command parsing
    mentionedJid: string[]
    quoted: MessageContext | null
 
@@ -298,12 +300,12 @@ interface MessageContext {
    ptt?: boolean
    isSticker?: boolean
    isAnimatedSticker?: boolean
-   poll?: { name: string, options: string[], multiselect: boolean }
+   poll?: { name: string; options: string[]; multiselect: boolean }
 
    // actions
    reply(text: string, options?: ReplyOptions): Promise<WAMessage | undefined>
    react(emoji: string): Promise<void>
-   download(): Promise<Buffer>   // media → Buffer, throws for non-media
+   download(): Promise<Buffer> // media → Buffer, throws for non-media
 }
 ```
 
@@ -404,19 +406,19 @@ The sections are mapped onto WhatsApp's `richResponseMessage` sub-message types:
 
 ```ts
 interface Plugin {
-   usage?: string | string[]       // no usage = non-command plugin
+   usage?: string | string[] // no usage = non-command plugin
    category?: string
    async?: (m: MessageContext, ctx: PluginContext) => unknown
    before?: (m: MessageContext, ctx: PluginContext) => unknown
    after?: (m: MessageContext, ctx: PluginContext) => unknown
-   error?: boolean                // false = errors are only logged
-   group?: boolean                // group chats only
-   private?: boolean              // private chats only
+   error?: boolean // false = errors are only logged
+   group?: boolean // group chats only
+   private?: boolean // private chats only
    owner?: boolean
-   bot?: boolean                  // messages sent by the bot itself
+   bot?: boolean // messages sent by the bot itself
    limit?: boolean | number
-   cooldown?: number              // seconds
-   hidden?: boolean               // hidden from menus
+   cooldown?: number // seconds
+   hidden?: boolean // hidden from menus
    description?: string
 }
 
@@ -431,7 +433,7 @@ interface PluginContext {
    plugins: Plugin[]
    commands: string[]
    setting: Record<string, unknown>
-   [key: string]: unknown         // values from client.context
+   [key: string]: unknown // values from client.context
 }
 ```
 
@@ -477,8 +479,8 @@ class Config {
    static ownerName: string
    static header: string
    static footer: string
-   static prefixes: string[]      // default ['.', '#', '!', '/']
-   static error: string           // default error reply
+   static prefixes: string[] // default ['.', '#', '!', '/']
+   static error: string // default error reply
 }
 ```
 
@@ -585,28 +587,28 @@ Database adapter errors include the missing package and the `npm install <packag
 
 ## 8. Dependencies
 
-| Package | Status | Purpose |
-| --- | --- | --- |
-| `baileys` | peer | Primary engine |
-| `file-type` | dependency | MIME detection |
-| `pino` | dependency | Logging |
-| `ffmpeg` | system binary | Sticker, voice note, image conversion |
-| `mongodb`, `ioredis`, `pg`, `mysql2` | optional peer | Session adapters |
-| `node:sqlite` | Node >= 22.5 built-in | SQLite session adapter |
-| `tsup`, `typescript`, `vitest`, `@vitest/coverage-v8` | dev | Build, test, coverage |
+| Package                                               | Status                | Purpose                               |
+| ----------------------------------------------------- | --------------------- | ------------------------------------- |
+| `baileys`                                             | peer                  | Primary engine                        |
+| `file-type`                                           | dependency            | MIME detection                        |
+| `pino`                                                | dependency            | Logging                               |
+| `ffmpeg`                                              | system binary         | Sticker, voice note, image conversion |
+| `mongodb`, `ioredis`, `pg`, `mysql2`                  | optional peer         | Session adapters                      |
+| `node:sqlite`                                         | Node >= 22.5 built-in | SQLite session adapter                |
+| `tsup`, `typescript`, `vitest`, `@vitest/coverage-v8` | dev                   | Build, test, coverage                 |
 
 ## 9. Delivery roadmap
 
-| Phase | Scope | Status |
-| --- | --- | --- |
-| 0 | Repository scaffold, tooling, design document | Done |
-| 1 | `Client`, connection, pairing/QR, local session | Done |
-| 2 | Serializer and event mapping | Done |
-| 3 | Plugin loader, registry and executor | Done |
-| 4 | Core helpers: text, media, sticker, reactions | Done |
-| 5 | Interactive, carousel, polls, contacts, group status, rich messages | Done |
-| 6 | Remaining session adapters | Done |
-| 7 | Example bot, documentation, npm release prep | Done |
+| Phase | Scope                                                               | Status |
+| ----- | ------------------------------------------------------------------- | ------ |
+| 0     | Repository scaffold, tooling, design document                       | Done   |
+| 1     | `Client`, connection, pairing/QR, local session                     | Done   |
+| 2     | Serializer and event mapping                                        | Done   |
+| 3     | Plugin loader, registry and executor                                | Done   |
+| 4     | Core helpers: text, media, sticker, reactions                       | Done   |
+| 5     | Interactive, carousel, polls, contacts, group status, rich messages | Done   |
+| 6     | Remaining session adapters                                          | Done   |
+| 7     | Example bot, documentation, npm release prep                        | Done   |
 
 Quality gates:
 

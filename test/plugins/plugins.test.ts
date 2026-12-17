@@ -1,15 +1,15 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { WASocket } from 'baileys'
 import { pino } from 'pino'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { WASocket } from 'baileys'
-import { Config } from '../../src/core/config.js'
 import type { Client } from '../../src/core/client.js'
-import { loadPlugins, pluginUrl } from '../../src/plugins/loader.js'
-import { executePlugins } from '../../src/plugins/executor.js'
-import { PluginRegistry } from '../../src/plugins/registry.js'
+import { Config } from '../../src/core/config.js'
 import { serializeMessage } from '../../src/message/serialize.js'
+import { executePlugins } from '../../src/plugins/executor.js'
+import { loadPlugins, pluginUrl } from '../../src/plugins/loader.js'
+import { PluginRegistry } from '../../src/plugins/registry.js'
 import type { MessageContext } from '../../src/types/message.js'
 
 let directory: string
@@ -32,9 +32,9 @@ function fakeClient(): Client {
 
 function makeMessage(
    body: string,
-   options: { remoteJid?: string, participant?: string } = {}
-): { m: MessageContext, sent: { jid: string, content: unknown, options: unknown }[] } {
-   const sent: { jid: string, content: unknown, options: unknown }[] = []
+   options: { remoteJid?: string; participant?: string } = {}
+): { m: MessageContext; sent: { jid: string; content: unknown; options: unknown }[] } {
+   const sent: { jid: string; content: unknown; options: unknown }[] = []
    const sock = {
       user: { id: '628111:1@s.whatsapp.net' },
       sendMessage: vi.fn(async (jid: string, content: unknown, opts: unknown) => {
@@ -92,7 +92,7 @@ describe('loadPlugins', () => {
       const file = join(directory, 'reload.js')
       expect(pluginUrl(file)).toMatch(/^file:\/\/.*reload\.js$/)
       const first = pluginUrl(file, true)
-      await new Promise(resolve => setTimeout(resolve, 5))
+      await new Promise((resolve) => setTimeout(resolve, 5))
       const second = pluginUrl(file, true)
       expect(first).toMatch(/\?t=\d+$/)
       expect(first).not.toBe(second)
@@ -151,7 +151,10 @@ describe('executePlugins', () => {
       expect(groupOnly).not.toHaveBeenCalled()
       expect(privateOnly).toHaveBeenCalledTimes(1)
 
-      const group = makeMessage('.g', { remoteJid: '123@g.us', participant: '628111@s.whatsapp.net' })
+      const group = makeMessage('.g', {
+         remoteJid: '123@g.us',
+         participant: '628111@s.whatsapp.net'
+      })
       await executePlugins(group.m, { client: fakeClient(), registry })
       expect(groupOnly).toHaveBeenCalledTimes(1)
    })

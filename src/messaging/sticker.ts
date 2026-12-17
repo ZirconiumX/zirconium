@@ -1,13 +1,9 @@
+import { getWAUploadToServer, prepareWAMessageMedia, type WAMessage, type WASocket } from 'baileys'
 import { fileTypeFromBuffer } from 'file-type'
-import {
-   getWAUploadToServer,
-   prepareWAMessageMedia,
-   type WAMessage,
-   type WASocket
-} from 'baileys'
+import { ZirconiumError } from '../core/errors.js'
 import { getBuffer } from '../core/utils.js'
 import { addStickerMetadata, toSticker } from './media/index.js'
-import { quotedOf, type QuotedLike } from './quote.js'
+import { type QuotedLike, quotedOf } from './quote.js'
 import { relayContent } from './relay.js'
 
 export interface SendStickerOptions {
@@ -36,6 +32,12 @@ export async function sendSticker(
    m?: QuotedLike,
    options: SendStickerOptions = {}
 ): Promise<WAMessage | undefined> {
+   if (options.lock) {
+      throw new ZirconiumError(
+         'Sticker lock is not supported: WhatsApp has no documented field for it.',
+         'NOT_SUPPORTED'
+      )
+   }
    const buffer = await getBuffer(source)
    const detected = await fileTypeFromBuffer(buffer)
    const mimetype = detected?.mime ?? ''

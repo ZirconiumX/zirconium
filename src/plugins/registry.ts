@@ -3,7 +3,7 @@ import type { Plugin } from './types.js'
 function usagesOf(plugin: Plugin): string[] {
    if (!plugin.usage) return []
    const list = Array.isArray(plugin.usage) ? plugin.usage : [plugin.usage]
-   return list.map(usage => usage.trim().toLowerCase()).filter(Boolean)
+   return list.map((usage) => usage.trim().toLowerCase()).filter(Boolean)
 }
 
 /**

@@ -1,0 +1,45 @@
+{
+   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+   "vcs": {
+      "enabled": true,
+      "clientKind": "git",
+      "useIgnoreFile": true
+   },
+   "formatter": {
+      "enabled": true,
+      "indentStyle": "space",
+      "indentWidth": 3,
+      "lineWidth": 100
+   },
+   "javascript": {
+      "formatter": {
+         "quoteStyle": "single",
+         "semicolons": "asNeeded",
+         "trailingCommas": "none"
+      }
+   },
+   "linter": {
+      "enabled": true,
+      "rules": {
+         "recommended": true,
+         "complexity": {
+            "noStaticOnlyClass": "off"
+         },
+         "suspicious": {
+            "noExplicitAny": "off"
+         }
+      }
+   },
+   "overrides": [
+      {
+         "includes": ["test/**"],
+         "linter": {
+            "rules": {
+               "style": {
+                  "noNonNullAssertion": "off"
+               }
+            }
+         }
+      }
+   ]
+}

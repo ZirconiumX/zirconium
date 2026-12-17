@@ -1,6 +1,6 @@
 import type { proto, WAMessage, WASocket } from 'baileys'
 import { proto as waProto } from 'baileys'
-import { quotedOf, type QuotedLike } from './quote.js'
+import type { QuotedLike } from './quote.js'
 import { relayContent } from './relay.js'
 
 export interface MetaReel {
@@ -34,11 +34,11 @@ export interface MetaProduct {
 
 export type MetaSection =
    | { text: string }
-   | { code: { language?: string, code: string } }
-   | { table: { title?: string, headers: string[], rows: string[][] } }
+   | { code: { language?: string; code: string } }
+   | { table: { title?: string; headers: string[]; rows: string[][] } }
    | { muted: string }
    | { suggestions: string[] }
-   | { sources: { icon?: string, title: string, url: string }[] }
+   | { sources: { icon?: string; title: string; url: string }[] }
    | { reels: MetaReel[] }
    | { posts: MetaPost[] }
    | { products: MetaProduct | MetaProduct[] }
@@ -49,7 +49,6 @@ export interface MetaOptions {
 }
 
 type SubMessage = proto.IAIRichResponseSubMessage
-type SubMessageType = proto.AIRichResponseSubMessageType
 
 function text(messageText: string): SubMessage {
    return { messageType: waProto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_TEXT, messageText }
@@ -80,7 +79,7 @@ function toSubMessages(section: MetaSection): SubMessage[] {
    if ('muted' in section) return [text(section.muted)]
    if ('suggestions' in section) return [text(section.suggestions.join(' · '))]
    if ('sources' in section) {
-      return [text(section.sources.map(source => `${source.title}: ${source.url}`).join('\n'))]
+      return [text(section.sources.map((source) => `${source.title}: ${source.url}`).join('\n'))]
    }
    if ('code' in section) {
       return [
@@ -108,7 +107,7 @@ function toSubMessages(section: MetaSection): SubMessage[] {
                title: section.table.title,
                rows: [
                   { items: section.table.headers, isHeading: true },
-                  ...section.table.rows.map(items => ({ items }))
+                  ...section.table.rows.map((items) => ({ items }))
                ]
             }
          }
@@ -119,9 +118,8 @@ function toSubMessages(section: MetaSection): SubMessage[] {
          {
             messageType: waProto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_CONTENT_ITEMS,
             contentItemsMetadata: {
-               contentType:
-                  waProto.AIRichResponseContentItemsMetadata.ContentType.CAROUSEL,
-               itemsMetadata: section.reels.map(reel => ({
+               contentType: waProto.AIRichResponseContentItemsMetadata.ContentType.CAROUSEL,
+               itemsMetadata: section.reels.map((reel) => ({
                   reelItem: {
                      title: reel.creator,
                      profileIconUrl: reel.avatar,
@@ -134,7 +132,7 @@ function toSubMessages(section: MetaSection): SubMessage[] {
       ]
    }
    if ('posts' in section) {
-      return section.posts.flatMap(post => [
+      return section.posts.flatMap((post) => [
          image(
             post.url,
             post.thumbnail,
@@ -144,7 +142,7 @@ function toSubMessages(section: MetaSection): SubMessage[] {
       ])
    }
    const products = Array.isArray(section.products) ? section.products : [section.products]
-   return products.flatMap(product => [
+   return products.flatMap((product) => [
       ...(product.image ? [image(product.url, product.image, product.title, product.url)] : []),
       text(
          [
@@ -179,9 +177,7 @@ export function sendMetaMsg(
          richResponseMessage: {
             messageType: waProto.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD,
             submessages,
-            ...(options.mentions?.length
-               ? { contextInfo: { mentionedJid: options.mentions } }
-               : {})
+            ...(options.mentions?.length ? { contextInfo: { mentionedJid: options.mentions } } : {})
          }
       },
       m

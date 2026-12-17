@@ -7,9 +7,10 @@ import {
    type WASocket,
    type WAUrlInfo
 } from 'baileys'
+import { ZirconiumError } from '../core/errors.js'
 import { getBuffer, mimeOf, sleep } from '../core/utils.js'
 import { toJpeg } from './media/index.js'
-import { quotedOf, type QuotedLike } from './quote.js'
+import { type QuotedLike, quotedOf } from './quote.js'
 import { relayContent } from './relay.js'
 
 export type { QuotedLike } from './quote.js'
@@ -30,13 +31,17 @@ export function reply(
    options: TextOptions = {}
 ): Promise<WAMessage | undefined> {
    const quoted = quotedOf(m)
-   return sock.sendMessage(chat, { text }, {
-      ...(quoted ? { quoted } : {}),
-      ...(options.mentions ? { mentions: options.mentions } : {}),
-      ...(options.ephemeralExpiration !== undefined
-         ? { ephemeralExpiration: options.ephemeralExpiration }
-         : {})
-   })
+   return sock.sendMessage(
+      chat,
+      { text },
+      {
+         ...(quoted ? { quoted } : {}),
+         ...(options.mentions ? { mentions: options.mentions } : {}),
+         ...(options.ephemeralExpiration !== undefined
+            ? { ephemeralExpiration: options.ephemeralExpiration }
+            : {})
+      }
+   )
 }
 
 /**
@@ -111,9 +116,9 @@ export interface ModifyOptions extends TextOptions {
    ads?: boolean
    /** Force the link preview rendering even when `ads` is set. */
    type?: 'preview-link'
-   /** Reserved: preview aspect ratio. */
+   /** Not supported: WhatsApp has no documented field for it. */
    ratio?: 'landscape' | 'portrait' | 'square'
-   /** Reserved: preview icon. */
+   /** Not supported: WhatsApp has no documented field for it. */
    icon?: string
 }
 
@@ -133,6 +138,12 @@ export async function sendMessageModify(
    m?: QuotedLike,
    options: ModifyOptions = {}
 ): Promise<WAMessage | undefined> {
+   if (options.ratio || options.icon) {
+      throw new ZirconiumError(
+         'ratio/icon are not supported: WhatsApp has no documented field for them.',
+         'NOT_SUPPORTED'
+      )
+   }
    const url = options.url ?? ''
    const jpegThumbnail = options.thumbnail ? await thumbnailToJpeg(options.thumbnail) : undefined
    const quoted = quotedOf(m)
@@ -142,19 +153,23 @@ export async function sendMessageModify(
    }
 
    if (options.ads !== undefined && options.type !== 'preview-link') {
-      return sock.sendMessage(chat, {
-         text,
-         contextInfo: {
-            externalAdReply: {
-               title: options.title ?? '',
-               body: text,
-               ...(url ? { sourceUrl: url } : {}),
-               ...(jpegThumbnail ? { thumbnail: jpegThumbnail } : {}),
-               renderLargerThumbnail: Boolean(options.largeThumb),
-               showAdAttribution: Boolean(options.ads)
+      return sock.sendMessage(
+         chat,
+         {
+            text,
+            contextInfo: {
+               externalAdReply: {
+                  title: options.title ?? '',
+                  body: text,
+                  ...(url ? { sourceUrl: url } : {}),
+                  ...(jpegThumbnail ? { thumbnail: jpegThumbnail } : {}),
+                  renderLargerThumbnail: Boolean(options.largeThumb),
+                  showAdAttribution: Boolean(options.ads)
+               }
             }
-         }
-      }, sendOptions)
+         },
+         sendOptions
+      )
    }
 
    const linkPreview: WAUrlInfo = {

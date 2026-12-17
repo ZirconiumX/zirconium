@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import type { SessionStore } from './types.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
+import type { SessionStore } from './types.js'
 
 /**
  * Mirror of Baileys' multi-file naming so a session folder stays compatible.

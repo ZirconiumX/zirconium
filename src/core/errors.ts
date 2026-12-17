@@ -3,6 +3,7 @@ export type ZirconiumErrorCode =
    | 'NO_SESSION'
    | 'NO_FFMPEG'
    | 'UNSUPPORTED_MEDIA'
+   | 'NOT_SUPPORTED'
    | 'PLUGIN_ERROR'
    | 'LOGGED_OUT'
    | 'CONNECTION_REPLACED'

@@ -1,5 +1,5 @@
-import { fileTypeFromBuffer } from 'file-type'
 import type { InteractiveHeader, NativeFlowButton } from 'baileys'
+import { fileTypeFromBuffer } from 'file-type'
 import { ZirconiumError } from '../../core/errors.js'
 import { getBuffer } from '../../core/utils.js'
 

@@ -60,7 +60,7 @@ export function extractBody(msg: Record<string, any>, text: string): string {
 
 export function extractPoll(msg: Record<string, any>): MessageContext['poll'] {
    const options = (msg.options ?? [])
-      .map((option: any) => (typeof option === 'string' ? option : option?.optionName ?? ''))
+      .map((option: any) => (typeof option === 'string' ? option : (option?.optionName ?? '')))
       .filter(Boolean)
    return {
       name: msg.name ?? '',

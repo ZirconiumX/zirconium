@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest'
 import { DisconnectReason, type ReconnectContext } from 'baileys'
+import { describe, expect, it } from 'vitest'
 import {
+   type ConnectionAction,
    connectionAction,
-   reconnectDelay,
-   type ConnectionAction
+   reconnectDelay
 } from '../../src/core/connection.js'
 
 function context(
@@ -37,7 +37,9 @@ describe('connectionAction', () => {
    })
 
    it('reconnects with backoff for other known codes', () => {
-      expect(connectionAction(DisconnectReason.connectionClosed, DisconnectReason)).toBe('reconnect')
+      expect(connectionAction(DisconnectReason.connectionClosed, DisconnectReason)).toBe(
+         'reconnect'
+      )
       expect(connectionAction(DisconnectReason.unavailableService, DisconnectReason)).toBe(
          'reconnect'
       )
@@ -66,7 +68,10 @@ describe('reconnectDelay', () => {
 
    it('stops after a local disconnect', () => {
       expect(
-         reconnectDelay(context(DisconnectReason.connectionClosed, { initiatedBy: 'local' }), DisconnectReason)
+         reconnectDelay(
+            context(DisconnectReason.connectionClosed, { initiatedBy: 'local' }),
+            DisconnectReason
+         )
       ).toBe(false)
    })
 

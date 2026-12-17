@@ -1,11 +1,6 @@
-import {
-   generateWAMessageFromContent,
-   type proto,
-   type WAMessage,
-   type WASocket
-} from 'baileys'
+import { generateWAMessageFromContent, type proto, type WAMessage, type WASocket } from 'baileys'
 import { ZirconiumError } from '../core/errors.js'
-import { quotedOf, type QuotedLike } from './quote.js'
+import { type QuotedLike, quotedOf } from './quote.js'
 
 type FromContentOptions = Parameters<typeof generateWAMessageFromContent>[2]
 
@@ -34,8 +29,11 @@ export async function relayContent(
       ...(options.groupStatus ? { groupStatus: true } : {})
    }
    const full = generateWAMessageFromContent(chat, content, generationOptions)
-   await sock.relayMessage(chat, full.message!, {
-      messageId: full.key.id!,
+   if (!full.message) {
+      throw new ZirconiumError('Failed to generate the outgoing message.', 'UNSUPPORTED_MEDIA')
+   }
+   await sock.relayMessage(chat, full.message, {
+      ...(full.key.id ? { messageId: full.key.id } : {}),
       ...(options.groupStatus ? { groupStatus: true } : {})
    })
    return full

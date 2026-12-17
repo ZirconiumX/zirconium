@@ -1,5 +1,5 @@
 import type { WAMessage, WASocket } from 'baileys'
-import { quotedOf, type QuotedLike } from './quote.js'
+import { type QuotedLike, quotedOf } from './quote.js'
 
 export interface ContactInfo {
    name: string
@@ -39,22 +39,31 @@ export function sendContact(
    org?: OrgInfo
 ): Promise<WAMessage | undefined> {
    const quoted = quotedOf(m)
-   const name = contacts[0]?.name
-   if (contacts.length === 1) {
-      return sock.sendMessage(chat, {
-         contacts: {
-            displayName: name,
-            contacts: [{ displayName: name, vcard: vcard(contacts[0]!, org) }]
-         }
-      }, quoted ? { quoted } : {})
+   const single = contacts[0]
+   const name = single?.name
+   if (contacts.length === 1 && single) {
+      return sock.sendMessage(
+         chat,
+         {
+            contacts: {
+               displayName: name,
+               contacts: [{ displayName: name, vcard: vcard(single, org) }]
+            }
+         },
+         quoted ? { quoted } : {}
+      )
    }
-   return sock.sendMessage(chat, {
-      contacts: {
-         displayName: contacts.map(contact => contact.name).join(', '),
-         contacts: contacts.map(contact => ({
-            displayName: contact.name,
-            vcard: vcard(contact, org)
-         }))
-      }
-   }, quoted ? { quoted } : {})
+   return sock.sendMessage(
+      chat,
+      {
+         contacts: {
+            displayName: contacts.map((contact) => contact.name).join(', '),
+            contacts: contacts.map((contact) => ({
+               displayName: contact.name,
+               vcard: vcard(contact, org)
+            }))
+         }
+      },
+      quoted ? { quoted } : {}
+   )
 }

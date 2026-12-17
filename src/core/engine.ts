@@ -23,7 +23,7 @@ export function resolveEngine(engines: unknown[]): Engine {
    for (const candidate of engines) {
       if (!candidate || typeof candidate !== 'object') continue
       const engine = candidate as Partial<Engine>
-      if (REQUIRED.every(key => engine[key] !== undefined)) return engine as Engine
+      if (REQUIRED.every((key) => engine[key] !== undefined)) return engine as Engine
    }
    throw new ZirconiumError(
       'No valid Baileys engine found. Pass one via { engines: [baileys] }.',

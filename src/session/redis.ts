@@ -1,6 +1,6 @@
-import type { SessionStore } from './types.js'
 import { assertConfig, loadAdapter, sessionKey } from './adapter.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
+import type { SessionStore } from './types.js'
 
 interface RedisClient {
    get(key: string): Promise<string | null>

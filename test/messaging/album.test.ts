@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { WAMessage, WASocket } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import { sendAlbumMessage } from '../../src/messaging/media/index.js'
 import { sendSticker } from '../../src/messaging/sticker.js'
 
@@ -30,7 +30,7 @@ function minimalWebp(payload = Buffer.from('fake')) {
 }
 
 function fakeSocket() {
-   const calls: { jid: string, content: any, options: any }[] = []
+   const calls: { jid: string; content: any; options: any }[] = []
    const sock = {
       sendMessage: vi.fn(async (jid: string, content: any, options: any) => {
          calls.push({ jid, content, options })

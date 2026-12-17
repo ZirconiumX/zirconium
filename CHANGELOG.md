@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- Added Biome lint and format checks to CI and `prepublishOnly`
+- Added a compile-time lock of every public type export (`npm run typecheck:api`)
+- Pinned the Baileys peer range to `>=7.2.3 <8`
+- Unsupported helper options (`lock` sticker, `ratio`/`icon` link preview) now throw `NOT_SUPPORTED` instead of being silently ignored
+- Added `ROADMAP.md` describing the path to 1.0.0
+- Reformatted the codebase with Biome (no behavior change)
+
 ## 0.6.0
 
 - `sendFile` supports a custom `thumbnail` and best-effort live photos (`photo_live`: still frame plus a `MOTION_PHOTO` association)

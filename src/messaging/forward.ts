@@ -1,6 +1,6 @@
 import type { WAMessage, WASocket } from 'baileys'
 import { ZirconiumError } from '../core/errors.js'
-import { quotedOf, type QuotedLike } from './quote.js'
+import { type QuotedLike, quotedOf } from './quote.js'
 
 /**
  * Forward a message to another chat.

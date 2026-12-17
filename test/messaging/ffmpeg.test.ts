@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
 import type { WASocket } from 'baileys'
+import { describe, expect, it } from 'vitest'
 import {
    addStickerMetadata,
    hasFfmpeg,

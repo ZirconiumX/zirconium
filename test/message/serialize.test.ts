@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { WAMessage, WAMessageKey, WASocket } from 'baileys'
 import { proto } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import { serializeMessage } from '../../src/message/serialize.js'
 
 interface FakeSocket extends WASocket {
-   sent: { jid: string, content: unknown, options: unknown }[]
+   sent: { jid: string; content: unknown; options: unknown }[]
 }
 
 function fakeSocket(): FakeSocket {

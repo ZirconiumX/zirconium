@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { WAMessage, WASocket } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import { sendIAMessage } from '../../src/messaging/interactive/buttons.js'
 import { sendCarousel } from '../../src/messaging/interactive/carousel.js'
 import type { RawButton } from '../../src/messaging/interactive/shared.js'
@@ -7,7 +7,7 @@ import type { RawButton } from '../../src/messaging/interactive/shared.js'
 const JID = '628123@s.whatsapp.net'
 
 function fakeSocket() {
-   const calls: { jid: string, content: any, options: any }[] = []
+   const calls: { jid: string; content: any; options: any }[] = []
    const sock = {
       sendMessage: vi.fn(async (jid: string, content: any, options: any) => {
          calls.push({ jid, content, options })
@@ -28,9 +28,7 @@ function ctaUrl(index: number): RawButton {
 describe('sendIAMessage button validation', () => {
    it('rejects a message mixing quick replies and call-to-action buttons', async () => {
       const { sock, calls } = fakeSocket()
-      await expect(
-         sendIAMessage(sock, JID, [quickReply(0), ctaUrl(0)])
-      ).rejects.toMatchObject({
+      await expect(sendIAMessage(sock, JID, [quickReply(0), ctaUrl(0)])).rejects.toMatchObject({
          code: 'INVALID_BUTTONS',
          message:
             'WhatsApp does not render a message that mixes quick replies and call-to-action buttons.'

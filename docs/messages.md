@@ -67,11 +67,15 @@ await client.sendFile(chat, './photo.jpg', 'photo.jpg', 'Caption', m, { thumbnai
 await client.sendFile(chat, './clip.mp4', 'clip.mp4', 'Caption', m, { photo_live: true })
 
 // album: one parent message plus each media item
-await client.sendAlbumMessage(chat, [
-   { url: './first.jpg', caption: 'First' },
-   { url: './second.jpg', caption: 'Second' },
-   { url: './clip.mp4', caption: 'Video' }
-], m)
+await client.sendAlbumMessage(
+   chat,
+   [
+      { url: './first.jpg', caption: 'First' },
+      { url: './second.jpg', caption: 'Second' },
+      { url: './clip.mp4', caption: 'Video' }
+   ],
+   m
+)
 ```
 
 Stickers need FFmpeg for non-webp inputs:
@@ -80,7 +84,7 @@ Stickers need FFmpeg for non-webp inputs:
 await client.sendSticker(chat, './image.png', m, { packname: 'Pack', author: 'Me' })
 await client.sendSticker(chat, './animation.gif', m) // animated
 await client.sendSticker(chat, './image.webp', m, { sound: './sound.ogg' }) // sticker with sound (1 MB / 30 s max)
-await client.sendSticker(chat, './image.webp', m, { meta: true })    // AI sticker flag
+await client.sendSticker(chat, './image.webp', m, { meta: true }) // AI sticker flag
 await client.sendSticker(chat, './image.webp', m, { premium: true }) // premium sticker flag
 ```
 
@@ -111,12 +115,14 @@ await client.pollResult(chat, { name: 'Demo', votes: [{ name: 'Yes', count: 10 }
 ## Contacts and forwarding
 
 ```js
-await client.sendContact(chat, [
-   { name: 'Alice', number: '628123', about: 'Owner' }
-], m, { org: 'My Company', website: 'https://example.com', email: 'hi@example.com' })
+await client.sendContact(chat, [{ name: 'Alice', number: '628123', about: 'Owner' }], m, {
+   org: 'My Company',
+   website: 'https://example.com',
+   email: 'hi@example.com'
+})
 
-await client.copyNForward(chat, m)          // forward
-await client.copyNForward(chat, m, true)    // re-upload media
+await client.copyNForward(chat, m) // forward
+await client.copyNForward(chat, m, true) // re-upload media
 ```
 
 ## Interactive buttons
@@ -124,13 +130,16 @@ await client.copyNForward(chat, m, true)    // re-upload media
 Raw buttons in the classic bot style are converted to Baileys native flow buttons:
 
 ```js
-const buttons = [{
-   name: 'quick_reply',
-   buttonParamsJson: JSON.stringify({ display_text: 'OWNER', id: '.owner' })
-}, {
-   name: 'quick_reply',
-   buttonParamsJson: JSON.stringify({ display_text: 'PING', id: '.ping' })
-}]
+const buttons = [
+   {
+      name: 'quick_reply',
+      buttonParamsJson: JSON.stringify({ display_text: 'OWNER', id: '.owner' })
+   },
+   {
+      name: 'quick_reply',
+      buttonParamsJson: JSON.stringify({ display_text: 'PING', id: '.ping' })
+   }
+]
 
 await client.sendIAMessage(chat, buttons, m, {
    header: 'Header',
@@ -143,16 +152,20 @@ await client.sendIAMessage(chat, buttons, m, {
 Quick replies and call-to-action buttons cannot be mixed in one message (WhatsApp does not render it). A message holds at most 10 quick replies or 3 CTAs; Zirconium throws `INVALID_BUTTONS` before sending. Send CTAs separately:
 
 ```js
-const ctas = [{
-   name: 'cta_url',
-   buttonParamsJson: JSON.stringify({ display_text: 'Website', url: 'https://example.com' })
-}, {
-   name: 'cta_copy',
-   buttonParamsJson: JSON.stringify({ display_text: 'Copy', copy_code: '123456' })
-}, {
-   name: 'cta_call',
-   buttonParamsJson: JSON.stringify({ display_text: 'Call', phone_number: '628123' })
-}]
+const ctas = [
+   {
+      name: 'cta_url',
+      buttonParamsJson: JSON.stringify({ display_text: 'Website', url: 'https://example.com' })
+   },
+   {
+      name: 'cta_copy',
+      buttonParamsJson: JSON.stringify({ display_text: 'Copy', copy_code: '123456' })
+   },
+   {
+      name: 'cta_call',
+      buttonParamsJson: JSON.stringify({ display_text: 'Call', phone_number: '628123' })
+   }
+]
 
 await client.sendIAMessage(chat, ctas, m, { content: 'Call to action' })
 ```
@@ -169,41 +182,70 @@ await client.sendIAMessage(chat, buttons, m, {
 Carousel:
 
 ```js
-await client.sendCarousel(chat, [{
-   header: { imageMessage: 'https://example.com/card.jpg' },
-   body: { text: 'Card body' },
-   nativeFlowMessage: {
-      buttons: [{
-         name: 'cta_url',
-         buttonParamsJson: JSON.stringify({ display_text: 'Open', url: 'https://example.com' })
-      }]
-   }
-}], m, { content: 'Hi!' })
+await client.sendCarousel(
+   chat,
+   [
+      {
+         header: { imageMessage: 'https://example.com/card.jpg' },
+         body: { text: 'Card body' },
+         nativeFlowMessage: {
+            buttons: [
+               {
+                  name: 'cta_url',
+                  buttonParamsJson: JSON.stringify({
+                     display_text: 'Open',
+                     url: 'https://example.com'
+                  })
+               }
+            ]
+         }
+      }
+   ],
+   m,
+   { content: 'Hi!' }
+)
 ```
 
 Legacy reply buttons (`buttonsMessage`):
 
 ```js
-await client.replyButton(chat, [
-   { text: 'Runtime', command: '.runtime' },
-   { text: 'Statistic', command: '.stat' },
-   { name: 'single_select', params: { title: 'More', sections: [{ rows: [{ title: 'Menu', id: '.menu' }] }] } }
-], m, {
-   text: 'Hi!',
-   footer: '© My Bot',
-   media: 'https://example.com/cover.jpg' // or document/location
-})
+await client.replyButton(
+   chat,
+   [
+      { text: 'Runtime', command: '.runtime' },
+      { text: 'Statistic', command: '.stat' },
+      {
+         name: 'single_select',
+         params: { title: 'More', sections: [{ rows: [{ title: 'Menu', id: '.menu' }] }] }
+      }
+   ],
+   m,
+   {
+      text: 'Hi!',
+      footer: '© My Bot',
+      media: 'https://example.com/cover.jpg' // or document/location
+   }
+)
 ```
 
 ## Group status
 
 ```js
-await client.groupStatus(groupJid, { text: 'Hi!', background: '#FF0000', color: '#222222', font: 6 })
+await client.groupStatus(groupJid, {
+   text: 'Hi!',
+   background: '#FF0000',
+   color: '#222222',
+   font: 6
+})
 await client.groupStatus(groupJid, { media: './photo.jpg', caption: 'Photo' })
 await client.groupStatus(groupJid, m.quoted.message) // forward a message as a status
 
 // close friends audience (renders a named list)
-await client.groupStatus(groupJid, { text: 'Hi!' }, { private: { name: 'Inner circle', emoji: '🔥' } })
+await client.groupStatus(
+   groupJid,
+   { text: 'Hi!' },
+   { private: { name: 'Inner circle', emoji: '🔥' } }
+)
 ```
 
 The `private` audience is attached to text and media posts; forwarded messages cannot carry it.
@@ -211,25 +253,59 @@ The `private` audience is attached to text and media posts; forwarded messages c
 ## Rich ("meta") messages
 
 ```js
-await client.sendMetaMsg(chat, [{
-   text: 'Hello *world*, with mentions @628123'
-}, {
-   code: { language: 'javascript', code: 'const answer = 42' }
-}, {
-   table: { title: 'Data', headers: ['Code', 'User'], rows: [['A-001', 'Alice'], ['B-002', 'Bob']] }
-}, {
-   muted: 'Small muted note'
-}, {
-   suggestions: ['N', 'E', 'O', 'X']
-}, {
-   sources: [{ title: 'GitHub', url: 'https://github.com/neoxr/neoxr-bot' }]
-}, {
-   reels: [{ creator: 'Alice', thumbnail: 'https://img/1.jpg', url: 'https://video/1' }]
-}, {
-   posts: [{ username: 'Alice', caption: 'Post caption', thumbnail: 'https://img/2.jpg', url: 'https://post/2' }]
-}, {
-   products: { title: 'Script', image: 'https://img/3.jpg', sale_price: 'Rp. 65.000', url: 'https://wa.me/6285' }
-}], m, { title: 'My title', mentions: ['628123@s.whatsapp.net'] })
+await client.sendMetaMsg(
+   chat,
+   [
+      {
+         text: 'Hello *world*, with mentions @628123'
+      },
+      {
+         code: { language: 'javascript', code: 'const answer = 42' }
+      },
+      {
+         table: {
+            title: 'Data',
+            headers: ['Code', 'User'],
+            rows: [
+               ['A-001', 'Alice'],
+               ['B-002', 'Bob']
+            ]
+         }
+      },
+      {
+         muted: 'Small muted note'
+      },
+      {
+         suggestions: ['N', 'E', 'O', 'X']
+      },
+      {
+         sources: [{ title: 'GitHub', url: 'https://github.com/neoxr/neoxr-bot' }]
+      },
+      {
+         reels: [{ creator: 'Alice', thumbnail: 'https://img/1.jpg', url: 'https://video/1' }]
+      },
+      {
+         posts: [
+            {
+               username: 'Alice',
+               caption: 'Post caption',
+               thumbnail: 'https://img/2.jpg',
+               url: 'https://post/2'
+            }
+         ]
+      },
+      {
+         products: {
+            title: 'Script',
+            image: 'https://img/3.jpg',
+            sale_price: 'Rp. 65.000',
+            url: 'https://wa.me/6285'
+         }
+      }
+   ],
+   m,
+   { title: 'My title', mentions: ['628123@s.whatsapp.net'] }
+)
 ```
 
 WhatsApp's proto has native slots for text, code, table, inline image and content carousels

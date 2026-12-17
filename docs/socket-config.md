@@ -24,17 +24,17 @@ the same id never overwrite each other:
 
 ```js
 const store = new Map()
-const storeKey = key => `${key.remoteJid}:${key.id}:${key.fromMe ? 'me' : 'them'}`
+const storeKey = (key) => `${key.remoteJid}:${key.id}:${key.fromMe ? 'me' : 'them'}`
 
 // Client
 const client = new Client(options, {
-   getMessage: async key => store.get(storeKey(key))
+   getMessage: async (key) => store.get(storeKey(key))
 })
 
 // makeWASocket
 const sock = makeWASocket({
    auth,
-   getMessage: async key => store.get(storeKey(key))
+   getMessage: async (key) => store.get(storeKey(key))
 })
 ```
 
@@ -56,7 +56,7 @@ const groupCache = new Map()
 
 // Client
 const client = new Client(options, {
-   cachedGroupMetadata: async jid => groupCache.get(jid)
+   cachedGroupMetadata: async (jid) => groupCache.get(jid)
 })
 
 const warmGroup = async ({ chat }) =>
@@ -71,7 +71,7 @@ client.on('group.demote', warmGroup)
 // makeWASocket
 const sock = makeWASocket({
    auth,
-   cachedGroupMetadata: async jid => groupCache.get(jid)
+   cachedGroupMetadata: async (jid) => groupCache.get(jid)
 })
 ```
 
@@ -91,9 +91,9 @@ every socket. Any `CacheStore` works (`get`, `set`, `del`, `flushAll`):
 ```js
 const retryCounters = new Map()
 const msgRetryCounterCache = {
-   get: key => retryCounters.get(key),
+   get: (key) => retryCounters.get(key),
    set: (key, value) => retryCounters.set(key, value),
-   del: key => retryCounters.delete(key),
+   del: (key) => retryCounters.delete(key),
    flushAll: () => retryCounters.clear()
 }
 
@@ -138,13 +138,13 @@ import { isJidBroadcast, isJidNewsletter, isJidStatusBroadcast } from 'baileys'
 
 // Client
 const client = new Client(options, {
-   shouldIgnoreJid: jid => Boolean(isJidBroadcast(jid) || isJidNewsletter(jid))
+   shouldIgnoreJid: (jid) => Boolean(isJidBroadcast(jid) || isJidNewsletter(jid))
 })
 
 // makeWASocket
 const sock = makeWASocket({
    auth,
-   shouldIgnoreJid: jid => Boolean(isJidBroadcast(jid) || isJidNewsletter(jid))
+   shouldIgnoreJid: (jid) => Boolean(isJidBroadcast(jid) || isJidNewsletter(jid))
 })
 ```
 
@@ -152,7 +152,7 @@ const sock = makeWASocket({
 stops `client.on('stories')`. Exclude status when you handle it:
 
 ```js
-shouldIgnoreJid: jid =>
+shouldIgnoreJid: (jid) =>
    Boolean((isJidBroadcast(jid) && !isJidStatusBroadcast(jid)) || isJidNewsletter(jid))
 ```
 
@@ -162,14 +162,14 @@ When the connection closes, the reason is in
 `lastDisconnect.error.output.statusCode` (the values are Baileys'
 `DisconnectReason`). Handle them like this:
 
-| Code | Name | What to do |
-| --- | --- | --- |
-| 515 | `restartRequired` | Reconnect immediately. Expected right after pairing. |
-| 401 | `loggedOut` | Delete the stored session and pair again. Reconnecting cannot work. |
-| 440 | `connectionReplaced` | Stop. Another socket is using the same credentials. |
-| 403 | `forbidden` | Stop. The account or device is not allowed. |
-| 411 | `multideviceMismatch` | Stop. Pair the device again. |
-| 408, 428, 500, 503 | `connectionLost`, `connectionClosed`, `badSession`, `unavailableService` | Retry with backoff. |
+| Code               | Name                                                                     | What to do                                                          |
+| ------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| 515                | `restartRequired`                                                        | Reconnect immediately. Expected right after pairing.                |
+| 401                | `loggedOut`                                                              | Delete the stored session and pair again. Reconnecting cannot work. |
+| 440                | `connectionReplaced`                                                     | Stop. Another socket is using the same credentials.                 |
+| 403                | `forbidden`                                                              | Stop. The account or device is not allowed.                         |
+| 411                | `multideviceMismatch`                                                    | Stop. Pair the device again.                                        |
+| 408, 428, 500, 503 | `connectionLost`, `connectionClosed`, `badSession`, `unavailableService` | Retry with backoff.                                                 |
 
 Zirconium already implements this in `Connection`:
 
@@ -246,7 +246,7 @@ deploy.
 const messageStore = new Map()
 const groupCache = new Map()
 const retryCounters = new Map()
-const storeKey = key => `${key.remoteJid}:${key.id}:${key.fromMe ? 'me' : 'them'}`
+const storeKey = (key) => `${key.remoteJid}:${key.id}:${key.fromMe ? 'me' : 'them'}`
 
 const client = new Client(
    {
@@ -258,19 +258,20 @@ const client = new Client(
    {
       version: baileys.DEFAULT_CONNECTION_CONFIG.version,
       markOnlineOnConnect: false,
-      shouldIgnoreJid: jid => Boolean(baileys.isJidBroadcast(jid) || baileys.isJidNewsletter(jid)),
-      getMessage: async key => messageStore.get(storeKey(key)),
-      cachedGroupMetadata: async jid => groupCache.get(jid),
+      shouldIgnoreJid: (jid) =>
+         Boolean(baileys.isJidBroadcast(jid) || baileys.isJidNewsletter(jid)),
+      getMessage: async (key) => messageStore.get(storeKey(key)),
+      cachedGroupMetadata: async (jid) => groupCache.get(jid),
       msgRetryCounterCache: {
-         get: key => retryCounters.get(key),
+         get: (key) => retryCounters.get(key),
          set: (key, value) => retryCounters.set(key, value),
-         del: key => retryCounters.delete(key),
+         del: (key) => retryCounters.delete(key),
          flushAll: () => retryCounters.clear()
       }
    }
 )
 
-client.on('message', m => messageStore.set(storeKey(m.key), m.message.message))
+client.on('message', (m) => messageStore.set(storeKey(m.key), m.message.message))
 const warmGroup = async ({ chat }) =>
    groupCache.set(chat, await client.sock.groupMetadata(chat).catch(() => undefined))
 client.on('group.add', warmGroup)

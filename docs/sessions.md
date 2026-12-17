@@ -31,12 +31,12 @@ Uses the built-in `node:sqlite` module (Node >= 22.5), no extra dependency.
 
 ## Database adapters
 
-| Type | `config` example | Package |
-| --- | --- | --- |
-| `mongo` | `mongodb://localhost:27017` | `mongodb` |
-| `redis` | `redis://localhost:6379` | `ioredis` |
-| `postgres` | `postgres://user:pass@localhost/db` | `pg` |
-| `mysql` | `mysql://user:pass@localhost/db` | `mysql2` |
+| Type       | `config` example                    | Package   |
+| ---------- | ----------------------------------- | --------- |
+| `mongo`    | `mongodb://localhost:27017`         | `mongodb` |
+| `redis`    | `redis://localhost:6379`            | `ioredis` |
+| `postgres` | `postgres://user:pass@localhost/db` | `pg`      |
+| `mysql`    | `mysql://user:pass@localhost/db`    | `mysql2`  |
 
 ```bash
 npm install mongodb    # only the drivers you use

@@ -45,7 +45,7 @@ export interface MessageContext {
    ptt?: boolean
    isSticker?: boolean
    isAnimatedSticker?: boolean
-   poll?: { name: string, options: string[], multiselect: boolean }
+   poll?: { name: string; options: string[]; multiselect: boolean }
 
    // actions
    reply(text: string, options?: ReplyOptions): Promise<WAMessage | undefined>

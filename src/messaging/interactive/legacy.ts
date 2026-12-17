@@ -1,7 +1,7 @@
-import { fileTypeFromBuffer } from 'file-type'
 import type { InteractiveHeader, WAMessage, WASocket } from 'baileys'
+import { fileTypeFromBuffer } from 'file-type'
 import { getBuffer } from '../../core/utils.js'
-import { quotedOf, type QuotedLike } from '../quote.js'
+import { type QuotedLike, quotedOf } from '../quote.js'
 import { buttonParams, mediaHeader, type RawButton } from './shared.js'
 
 export interface ReplyButtonOptions {
@@ -11,7 +11,7 @@ export interface ReplyButtonOptions {
    footer: string
    media?: string | Buffer
    document?: { filename: string }
-   location?: { name: string, description?: string }
+   location?: { name: string; description?: string }
 }
 
 async function replyHeader(options: ReplyButtonOptions): Promise<InteractiveHeader | undefined> {
@@ -47,30 +47,36 @@ export async function replyButton(
 ): Promise<WAMessage | undefined> {
    const header = await replyHeader(options)
    const quoted = quotedOf(m)
-   return sock.sendMessage(chat, {
-      replyButtons: {
-         body: options.text,
-         footer: options.footer,
-         ...(header ? { header } : {}),
-         buttons: buttons.map(button => {
-            const params = buttonParams(button)
-            if (button.name && button.name !== 'quick_reply') {
-               return {
-                  buttonId: String(params.id ?? button.command ?? button.name),
-                  buttonText: { displayText: String(params.display_text ?? button.text ?? button.name) },
-                  type: 1,
-                  nativeFlowInfo: {
-                     name: button.name,
-                     buttonParamsJson: button.buttonParamsJson ?? JSON.stringify(params)
+   return sock.sendMessage(
+      chat,
+      {
+         replyButtons: {
+            body: options.text,
+            footer: options.footer,
+            ...(header ? { header } : {}),
+            buttons: buttons.map((button) => {
+               const params = buttonParams(button)
+               if (button.name && button.name !== 'quick_reply') {
+                  return {
+                     buttonId: String(params.id ?? button.command ?? button.name),
+                     buttonText: {
+                        displayText: String(params.display_text ?? button.text ?? button.name)
+                     },
+                     type: 1,
+                     nativeFlowInfo: {
+                        name: button.name,
+                        buttonParamsJson: button.buttonParamsJson ?? JSON.stringify(params)
+                     }
                   }
                }
-            }
-            return {
-               buttonId: String(params.id ?? button.command ?? ''),
-               buttonText: { displayText: String(params.display_text ?? button.text ?? '') },
-               type: 1
-            }
-         })
-      }
-   }, quoted ? { quoted } : {})
+               return {
+                  buttonId: String(params.id ?? button.command ?? ''),
+                  buttonText: { displayText: String(params.display_text ?? button.text ?? '') },
+                  type: 1
+               }
+            })
+         }
+      },
+      quoted ? { quoted } : {}
+   )
 }

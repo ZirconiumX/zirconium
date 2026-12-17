@@ -47,9 +47,9 @@ const client = new Client({
    debug: false
 })
 
-client.on('pairing', code => console.log('Pairing code:', code))
+client.on('pairing', (code) => console.log('Pairing code:', code))
 client.on('ready', () => console.log('Connected'))
-client.on('message', m => console.log(m.chat, m.body))
+client.on('message', (m) => console.log(m.chat, m.body))
 ```
 
 Write `plugins/hello.js`:
@@ -74,22 +74,22 @@ const client = new Client(connectionOptions, baileysSocketOptions)
 
 ### Connection options
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `custom_id` | — | Identifier used for bot detection (required) |
-| `engines` | — | Array of Baileys-compatible engines, first valid one wins (required) |
-| `pairing` | QR | `{ state: true, number, code? }` for a pairing code |
-| `create_session` | `{ type: 'local', session: 'session' }` | Session backend |
-| `plugsdir` | `plugins` | Plugin directory |
-| `prefixes` | `Config.prefixes` | Command prefixes |
-| `online` | Baileys default | Marks the bot online on connect |
-| `presence` | — | Presence behaviour (reserved) |
-| `bypass_disappearing` | `false` | Replies are not disappearing |
-| `stealth` | — | Best-effort device spoof: `ios`, `android`, `web`, `desktop` |
-| `bot` | — | `(id) => boolean` used to flag bot senders in `m.isBot` |
-| `setting` | `{}` | Free-form bot settings exposed as `client.setting` |
-| `debug` | `false` | Debug logs, plugin cache busting and hot reload |
-| `server`, `multiple` | — | Reserved |
+| Option                | Default                                 | Description                                                          |
+| --------------------- | --------------------------------------- | -------------------------------------------------------------------- |
+| `custom_id`           | —                                       | Identifier used for bot detection (required)                         |
+| `engines`             | —                                       | Array of Baileys-compatible engines, first valid one wins (required) |
+| `pairing`             | QR                                      | `{ state: true, number, code? }` for a pairing code                  |
+| `create_session`      | `{ type: 'local', session: 'session' }` | Session backend                                                      |
+| `plugsdir`            | `plugins`                               | Plugin directory                                                     |
+| `prefixes`            | `Config.prefixes`                       | Command prefixes                                                     |
+| `online`              | Baileys default                         | Marks the bot online on connect                                      |
+| `presence`            | —                                       | Presence behaviour (reserved)                                        |
+| `bypass_disappearing` | `false`                                 | Replies are not disappearing                                         |
+| `stealth`             | —                                       | Best-effort device spoof: `ios`, `android`, `web`, `desktop`         |
+| `bot`                 | —                                       | `(id) => boolean` used to flag bot senders in `m.isBot`              |
+| `setting`             | `{}`                                    | Free-form bot settings exposed as `client.setting`                   |
+| `debug`               | `false`                                 | Debug logs, plugin cache busting and hot reload                      |
+| `server`, `multiple`  | —                                       | Reserved                                                             |
 
 The second argument is passed to `makeWASocket` (`browser`, `version`, `logger`, ...). Zirconium fills `auth`, `logger` and the resolved version for you.
 
@@ -97,19 +97,19 @@ Production socket settings (message store, group cache, retry counters, presence
 
 ### Client members
 
-| Member | Description |
-| --- | --- |
-| `client.sock` | Raw Baileys `WASocket` |
-| `client.ev` | Raw Baileys event emitter (`client.sock.ev`) |
-| `client.socket` | Getter, throws `NOT_CONNECTED` when there is no socket |
-| `client.user` | Bot contact once connected |
-| `client.ready` | Connection state |
-| `client.plugins` | `PluginRegistry` |
-| `client.setting` | Settings passed in the options |
-| `client.context` | Extra values injected into every plugin context |
-| `client.limits` | Optional `LimitStore` for plugins with `limit` |
-| `client.connect()` / `close()` / `logout()` | Lifecycle |
-| `client.loadPlugins()` / `reload()` | Plugin management |
+| Member                                      | Description                                            |
+| ------------------------------------------- | ------------------------------------------------------ |
+| `client.sock`                               | Raw Baileys `WASocket`                                 |
+| `client.ev`                                 | Raw Baileys event emitter (`client.sock.ev`)           |
+| `client.socket`                             | Getter, throws `NOT_CONNECTED` when there is no socket |
+| `client.user`                               | Bot contact once connected                             |
+| `client.ready`                              | Connection state                                       |
+| `client.plugins`                            | `PluginRegistry`                                       |
+| `client.setting`                            | Settings passed in the options                         |
+| `client.context`                            | Extra values injected into every plugin context        |
+| `client.limits`                             | Optional `LimitStore` for plugins with `limit`         |
+| `client.connect()` / `close()` / `logout()` | Lifecycle                                              |
+| `client.loadPlugins()` / `reload()`         | Plugin management                                      |
 
 ### Messaging helpers
 
@@ -130,7 +130,11 @@ await client.sendFile(chat, './image.jpg', 'image.jpg', 'caption', m)
 await client.sendFile(chat, buffer, '', '', m, { document: true })
 await client.sendFile(chat, './audio.mp3', '', '', m, { ptt: true })
 await client.sendPtv(chat, './video.mp4', m)
-await client.sendAlbumMessage(chat, [{ url: './first.jpg' }, { url: './second.jpg', caption: 'Second' }], m)
+await client.sendAlbumMessage(
+   chat,
+   [{ url: './first.jpg' }, { url: './second.jpg', caption: 'Second' }],
+   m
+)
 await client.sendSticker(chat, './image.png', m, { packname: 'Pack', author: 'Me' })
 
 // polls, contacts, forwarding
@@ -155,7 +159,7 @@ See [`docs/messages.md`](./docs/messages.md) for every helper with examples.
 
 ```js
 export const run = {
-   usage: ['hello', 'hi'],   // aliases; omit to run on every message
+   usage: ['hello', 'hi'], // aliases; omit to run on every message
    category: 'example',
    group: false,
    private: false,
@@ -175,24 +179,24 @@ A file can export an array of plugins, and entries without `usage` run as non-co
 
 ```js
 client.on('connect', () => {})
-client.on('pairing', code => {})
-client.on('qr', qr => {})
+client.on('pairing', (code) => {})
+client.on('qr', (qr) => {})
 client.on('ready', () => {})
-client.on('error', error => {})
+client.on('error', (error) => {})
 
-client.on('message', m => {})
-client.on('stories', m => {})
-client.on('message.delete', ctx => {})
-client.on('message.receipt', ctx => {})
-client.on('group.add', ctx => {})
-client.on('group.remove', ctx => {})
-client.on('group.promote', ctx => {})
-client.on('group.demote', ctx => {})
-client.on('group.request', ctx => {})
-client.on('caller', ctx => {})
-client.on('poll', ctx => {})
-client.on('presence.update', ctx => {})
-client.on('lid-mapping', ctx => {})
+client.on('message', (m) => {})
+client.on('stories', (m) => {})
+client.on('message.delete', (ctx) => {})
+client.on('message.receipt', (ctx) => {})
+client.on('group.add', (ctx) => {})
+client.on('group.remove', (ctx) => {})
+client.on('group.promote', (ctx) => {})
+client.on('group.demote', (ctx) => {})
+client.on('group.request', (ctx) => {})
+client.on('caller', (ctx) => {})
+client.on('poll', (ctx) => {})
+client.on('presence.update', (ctx) => {})
+client.on('lid-mapping', (ctx) => {})
 ```
 
 Every raw Baileys event is still available through `client.sock.ev`. See [`docs/events.md`](./docs/events.md) for payload details.
@@ -203,12 +207,35 @@ Every raw Baileys event is still available through `client.sock.ev`. See [`docs/
 
 ```js
 {
-   key, id, chat, sender, fromMe, isGroup, isBot, broadcast,
-   pushName, messageTimestamp,
-   message, msg, mtype, text, body, mentionedJid, quoted,
-   isMedia, media, mimetype, fileLength, isAudio, ptt,
-   isSticker, isAnimatedSticker, poll,
-   reply(text, options), react(emoji), download()
+   key,
+      id,
+      chat,
+      sender,
+      fromMe,
+      isGroup,
+      isBot,
+      broadcast,
+      pushName,
+      messageTimestamp,
+      message,
+      msg,
+      mtype,
+      text,
+      body,
+      mentionedJid,
+      quoted,
+      isMedia,
+      media,
+      mimetype,
+      fileLength,
+      isAudio,
+      ptt,
+      isSticker,
+      isAnimatedSticker,
+      poll,
+      reply(text, options),
+      react(emoji),
+      download()
 }
 ```
 

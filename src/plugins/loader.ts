@@ -1,9 +1,10 @@
+import type { Dirent } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { Logger } from 'pino'
-import type { Plugin } from './types.js'
 import type { PluginRegistry } from './registry.js'
+import type { Plugin } from './types.js'
 
 const EXTENSIONS = ['.js', '.mjs']
 
@@ -23,7 +24,7 @@ export interface LoaderOptions {
 }
 
 async function* walk(directory: string): AsyncGenerator<string> {
-   let entries
+   let entries: Dirent[]
    try {
       entries = await readdir(directory, { withFileTypes: true })
    } catch (error) {

@@ -1,8 +1,8 @@
-import { fileTypeFromBuffer } from 'file-type'
 import type { AnyMessageContent, WAMessage, WASocket } from 'baileys'
+import { fileTypeFromBuffer } from 'file-type'
 import { ZirconiumError } from '../../core/errors.js'
 import { getBuffer, mimeOf } from '../../core/utils.js'
-import { quotedOf, type QuotedLike } from '../quote.js'
+import { type QuotedLike, quotedOf } from '../quote.js'
 import { toJpeg, toVoiceNote, withAudioCover } from './ffmpeg.js'
 
 export interface SendFileOptions {
@@ -160,15 +160,15 @@ export async function sendAlbumMessage(
    const quoted = quotedOf(m)
    const sendOptions = quoted ? { quoted } : {}
    const resolved = await Promise.all(
-      items.map(async item => {
+      items.map(async (item) => {
          const buffer = await getBuffer(item.url)
          const detected = await fileTypeFromBuffer(buffer)
          const type = item.type ?? (detected?.mime.startsWith('video/') ? 'video' : 'image')
          return { buffer, caption: item.caption, type }
       })
    )
-   const expectedImageCount = resolved.filter(item => item.type === 'image').length
-   const expectedVideoCount = resolved.filter(item => item.type === 'video').length
+   const expectedImageCount = resolved.filter((item) => item.type === 'image').length
+   const expectedVideoCount = resolved.filter((item) => item.type === 'video').length
    const album = await sock.sendMessage(
       chat,
       { album: { expectedImageCount, expectedVideoCount } },

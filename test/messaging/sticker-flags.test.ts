@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WASocket } from 'baileys'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
    upload: vi.fn(),
@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
    getUpload: vi.fn()
 }))
 
-vi.mock('baileys', async importOriginal => {
+vi.mock('baileys', async (importOriginal) => {
    const actual = await importOriginal<typeof import('baileys')>()
    return {
       ...actual,
@@ -33,8 +33,8 @@ function minimalWebp(payload = Buffer.from('fake')) {
 }
 
 function fakeSocket() {
-   const sent: { jid: string, content: any, options: any }[] = []
-   const relayed: { jid: string, message: any, options: any }[] = []
+   const sent: { jid: string; content: any; options: any }[] = []
+   const relayed: { jid: string; message: any; options: any }[] = []
    const config = { logger: { level: 'silent' } }
    const sock = {
       ws: { config },
@@ -88,5 +88,12 @@ describe('sendSticker flags', () => {
       expect(relayed).toHaveLength(0)
       expect(sent).toHaveLength(1)
       expect(sent[0]!.content.sticker).toBeInstanceOf(Buffer)
+   })
+
+   it('rejects the unsupported lock option', async () => {
+      const { sock } = fakeSocket()
+      await expect(
+         sendSticker(sock, CHAT, minimalWebp(), undefined, { lock: true })
+      ).rejects.toMatchObject({ code: 'NOT_SUPPORTED' })
    })
 })

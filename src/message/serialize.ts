@@ -1,4 +1,3 @@
-import { pino, type Logger } from 'pino'
 import {
    areJidsSameUser,
    getContentType,
@@ -7,11 +6,12 @@ import {
    isJidGroup,
    isJidStatusBroadcast,
    normalizeMessageContent,
-   unwrapDeviceSentMessage,
    type proto,
+   unwrapDeviceSentMessage,
    type WAMessage,
    type WASocket
 } from 'baileys'
+import { type Logger, pino } from 'pino'
 import { ZirconiumError } from '../core/errors.js'
 import type { MediaKind, MessageContext, ReplyOptions } from '../types/message.js'
 import { extractBody, extractPoll, extractText, optionalNumber, toNumber } from './text.js'
@@ -127,7 +127,7 @@ export function serializeMessage(
       ...(poll ? { poll } : {}),
       reply: (replyText, replyOptions) =>
          sendReply(sock, chat, message, replyText, replyOptions, options),
-      react: async emoji => {
+      react: async (emoji) => {
          await sock.sendMessage(chat, { react: { text: emoji, key } })
       },
       download: () => downloadMedia(sock, message, Boolean(media), options)
@@ -146,11 +146,15 @@ function sendReply(
 ): Promise<WAMessage | undefined> {
    const ephemeralExpiration =
       replyOptions?.ephemeralExpiration ?? (options.bypassDisappearing ? 0 : undefined)
-   return sock.sendMessage(chat, { text }, {
-      quoted: replyOptions?.quoted ?? message,
-      ...(replyOptions?.mentions ? { mentions: replyOptions.mentions } : {}),
-      ...(ephemeralExpiration !== undefined ? { ephemeralExpiration } : {})
-   })
+   return sock.sendMessage(
+      chat,
+      { text },
+      {
+         quoted: replyOptions?.quoted ?? message,
+         ...(replyOptions?.mentions ? { mentions: replyOptions.mentions } : {}),
+         ...(ephemeralExpiration !== undefined ? { ephemeralExpiration } : {})
+      }
+   )
 }
 
 async function downloadMedia(
@@ -162,8 +166,13 @@ async function downloadMedia(
    if (!isMedia) {
       throw new ZirconiumError('This message has no downloadable media.', 'UNSUPPORTED_MEDIA')
    }
-   return sock.downloadMediaMessage(message, 'buffer', {}, {
-      reuploadRequest: sock.updateMediaMessage,
-      logger: options.logger ?? silentLogger
-   })
+   return sock.downloadMediaMessage(
+      message,
+      'buffer',
+      {},
+      {
+         reuploadRequest: sock.updateMediaMessage,
+         logger: options.logger ?? silentLogger
+      }
+   )
 }

@@ -1,7 +1,7 @@
 import { isJidGroup, isJidStatusBroadcast, proto, type WAMessageKey } from 'baileys'
 import type { Client } from '../core/client.js'
-import { serializeMessage } from './serialize.js'
 import type { GroupContext, MessageDeleteContext } from '../types/events.js'
+import { serializeMessage } from './serialize.js'
 
 const GROUP_ACTIONS = {
    add: 'group.add',
@@ -44,7 +44,7 @@ export function attachEvents(client: Client): void {
       }
    })
 
-   sock.ev.on('messages.update', updates => {
+   sock.ev.on('messages.update', (updates) => {
       for (const { key, update } of updates) {
          const protocol = update.message?.protocolMessage
          if (protocol?.type === proto.Message.ProtocolMessage.Type.REVOKE) {
@@ -63,7 +63,7 @@ export function attachEvents(client: Client): void {
       }
    })
 
-   sock.ev.on('message-receipt.update', updates => {
+   sock.ev.on('message-receipt.update', (updates) => {
       for (const { key, receipt } of updates) client.emit('message.receipt', { key, receipt })
    })
 
@@ -74,7 +74,7 @@ export function attachEvents(client: Client): void {
       client.emit(event, context)
    })
 
-   sock.ev.on('group.join-request', request => {
+   sock.ev.on('group.join-request', (request) => {
       client.emit('group.request', {
          chat: request.id,
          author: request.author,
@@ -84,11 +84,11 @@ export function attachEvents(client: Client): void {
       })
    })
 
-   sock.ev.on('call', calls => {
+   sock.ev.on('call', (calls) => {
       for (const call of calls) client.emit('caller', call)
    })
 
-   sock.ev.on('presence.update', update => client.emit('presence.update', update))
+   sock.ev.on('presence.update', (update) => client.emit('presence.update', update))
 
-   sock.ev.on('lid-mapping.update', mapping => client.emit('lid-mapping', mapping))
+   sock.ev.on('lid-mapping.update', (mapping) => client.emit('lid-mapping', mapping))
 }

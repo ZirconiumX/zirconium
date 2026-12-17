@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { WAMessage, WASocket } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import { sendIAMessage } from '../../src/messaging/interactive/buttons.js'
 import type { RawButton } from '../../src/messaging/interactive/shared.js'
 
@@ -14,7 +14,7 @@ const PNG = Buffer.concat([
 ])
 
 function fakeSocket() {
-   const calls: { jid: string, content: any, options: any }[] = []
+   const calls: { jid: string; content: any; options: any }[] = []
    const sock = {
       sendMessage: vi.fn(async (jid: string, content: any, options: any) => {
          calls.push({ jid, content, options })

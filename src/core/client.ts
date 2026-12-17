@@ -1,44 +1,51 @@
 import { EventEmitter } from 'node:events'
-import { existsSync, watch, type FSWatcher } from 'node:fs'
+import { existsSync, type FSWatcher, watch } from 'node:fs'
+import type { Contact, LIDMapping, WACallEvent, WAMessage, WAMessageKey, WASocket } from 'baileys'
 import type { Logger } from 'pino'
-import type {
-   Contact,
-   LIDMapping,
-   WACallEvent,
-   WAMessage,
-   WAMessageKey,
-   WASocket
-} from 'baileys'
 import { attachEvents } from '../message/events.js'
-import { sendContact as sendContactHelper, type ContactInfo, type OrgInfo } from '../messaging/contact.js'
-import { copyNForward as copyNForwardHelper } from '../messaging/forward.js'
-import { groupStatus as groupStatusHelper, type GroupStatusContent, type GroupStatusOptions } from '../messaging/group.js'
 import {
-   replyButton as replyButtonHelper,
-   sendCarousel as sendCarouselHelper,
-   sendIAMessage as sendIAMessageHelper,
+   type ContactInfo,
+   type OrgInfo,
+   sendContact as sendContactHelper
+} from '../messaging/contact.js'
+import { copyNForward as copyNForwardHelper } from '../messaging/forward.js'
+import {
+   type GroupStatusContent,
+   type GroupStatusOptions,
+   groupStatus as groupStatusHelper
+} from '../messaging/group.js'
+import {
    type CarouselCard,
    type IAMessageOptions,
    type RawButton,
-   type ReplyButtonOptions
+   type ReplyButtonOptions,
+   replyButton as replyButtonHelper,
+   sendCarousel as sendCarouselHelper,
+   sendIAMessage as sendIAMessageHelper
 } from '../messaging/interactive/index.js'
 import {
+   type AlbumItem,
+   type SendFileOptions,
    sendAlbumMessage as sendAlbumMessageHelper,
    sendFile as sendFileHelper,
-   sendPtv as sendPtvHelper,
-   type AlbumItem,
-   type SendFileOptions
+   sendPtv as sendPtvHelper
 } from '../messaging/media/index.js'
-import { sendMetaMsg as sendMetaMsgHelper, type MetaOptions, type MetaSection } from '../messaging/meta.js'
 import {
-   pollResult as pollResultHelper,
-   sendPoll as sendPollHelper,
+   type MetaOptions,
+   type MetaSection,
+   sendMetaMsg as sendMetaMsgHelper
+} from '../messaging/meta.js'
+import {
    type PollOptions,
-   type PollResult
+   type PollResult,
+   pollResult as pollResultHelper,
+   sendPoll as sendPollHelper
 } from '../messaging/poll.js'
 import type { QuotedLike } from '../messaging/quote.js'
-import { sendSticker as sendStickerHelper, type SendStickerOptions } from '../messaging/sticker.js'
+import { type SendStickerOptions, sendSticker as sendStickerHelper } from '../messaging/sticker.js'
 import {
+   type ModifyOptions,
+   type ProgressOptions,
    reply as replyHelper,
    sendFromAI as sendFromAIHelper,
    sendMessageModify as sendMessageModifyHelper,
@@ -46,8 +53,6 @@ import {
    sendMessageVerify as sendMessageVerifyHelper,
    sendProgress as sendProgressHelper,
    sendReact as sendReactHelper,
-   type ModifyOptions,
-   type ProgressOptions,
    type TextOptions
 } from '../messaging/text.js'
 import { executePlugins, type LimitStore } from '../plugins/executor.js'
@@ -64,7 +69,7 @@ import type {
 import type { MessageContext } from '../types/message.js'
 import type { ConnectionOpts } from '../types/options.js'
 import { Config } from './config.js'
-import { Connection, type ClientSocketOptions } from './connection.js'
+import { type ClientSocketOptions, Connection } from './connection.js'
 
 export type { ClientSocketOptions } from './connection.js'
 
@@ -109,17 +114,17 @@ export class Client extends EventEmitter {
       this.setting = options.setting ?? {}
       this.connection = new Connection(options, socketOptions)
       this.forward()
-      this.on('message', context => {
+      this.on('message', (context) => {
          void executePlugins(context, {
             client: this,
             registry: this.plugins,
             prefixes: this.options.prefixes,
             owner: Config.owner,
             limits: this.limits
-         }).catch(error => this.reportError(error))
+         }).catch((error) => this.reportError(error))
       })
-      void this.loadPlugins().catch(error => this.reportError(error))
-      void this.connect().catch(error => this.reportError(error))
+      void this.loadPlugins().catch((error) => this.reportError(error))
+      void this.connect().catch((error) => this.reportError(error))
    }
 
    get sock(): WASocket | undefined {
@@ -246,11 +251,7 @@ export class Client extends EventEmitter {
    /**
     * Send a video note (PTV).
     */
-   sendPtv(
-      chat: string,
-      source: string | Buffer,
-      m?: QuotedLike
-   ): Promise<WAMessage | undefined> {
+   sendPtv(chat: string, source: string | Buffer, m?: QuotedLike): Promise<WAMessage | undefined> {
       return sendPtvHelper(this.socket, chat, source, m)
    }
 
@@ -300,11 +301,7 @@ export class Client extends EventEmitter {
    /**
     * Forward a message to another chat.
     */
-   copyNForward(
-      chat: string,
-      m: QuotedLike,
-      forceForward = false
-   ): Promise<WAMessage | undefined> {
+   copyNForward(chat: string, m: QuotedLike, forceForward = false): Promise<WAMessage | undefined> {
       return copyNForwardHelper(this.socket, chat, m, forceForward)
    }
 
@@ -424,10 +421,10 @@ export class Client extends EventEmitter {
          attachEvents(this)
          this.emit('connect')
       })
-      this.connection.on('pairing', code => this.emit('pairing', code))
-      this.connection.on('qr', qr => this.emit('qr', qr))
+      this.connection.on('pairing', (code) => this.emit('pairing', code))
+      this.connection.on('qr', (qr) => this.emit('qr', qr))
       this.connection.on('ready', () => this.emit('ready'))
-      this.connection.on('error', error => {
+      this.connection.on('error', (error) => {
          if (this.listenerCount('error') > 0) this.emit('error', error)
          else console.error('[zirconium]', error)
       })
@@ -439,10 +436,10 @@ export class Client extends EventEmitter {
          this.pluginWatcher = watch(directory, { recursive: true }, () => {
             if (this.pluginReloadTimer) clearTimeout(this.pluginReloadTimer)
             this.pluginReloadTimer = setTimeout(() => {
-               void this.reload().catch(error => this.reportError(error))
+               void this.reload().catch((error) => this.reportError(error))
             }, 300)
          })
-         this.pluginWatcher.on('error', error => this.reportError(error))
+         this.pluginWatcher.on('error', (error) => this.reportError(error))
       } catch (error) {
          this.reportError(error)
       }

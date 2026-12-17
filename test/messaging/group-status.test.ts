@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import type { WAMessage, WASocket } from 'baileys'
+import { describe, expect, it, vi } from 'vitest'
 import { groupStatus } from '../../src/messaging/group.js'
 
 const PNG = Buffer.concat([
@@ -11,8 +11,8 @@ const PNG = Buffer.concat([
 ])
 
 function fakeSocket() {
-   const sent: { jid: string, content: any, options: any }[] = []
-   const relayed: { jid: string, message: any, options: any }[] = []
+   const sent: { jid: string; content: any; options: any }[] = []
+   const relayed: { jid: string; message: any; options: any }[] = []
    const sock = {
       user: { id: '628111:1@s.whatsapp.net' },
       sendMessage: vi.fn(async (jid: string, content: any, options: any) => {
@@ -60,8 +60,8 @@ describe('groupStatus', () => {
          { text: 'Hi!' },
          { private: { name: 'Inner circle', emoji: '🔥' } }
       )
-      const context = relayed[0]!.message.groupStatusMessageV2.message.extendedTextMessage
-         .contextInfo
+      const context =
+         relayed[0]!.message.groupStatusMessageV2.message.extendedTextMessage.contextInfo
       expect(context).toMatchObject({
          isGroupStatus: true,
          statusAudienceMetadata: {

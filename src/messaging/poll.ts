@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { WAMessage, WASocket } from 'baileys'
 import { getBuffer } from '../core/utils.js'
-import { quotedOf, type QuotedLike } from './quote.js'
+import { type QuotedLike, quotedOf } from './quote.js'
 import { relayContent } from './relay.js'
 
 export interface PollOption {
@@ -26,22 +26,18 @@ export async function sendPoll(
    { options, multiselect }: PollOptions,
    m?: QuotedLike
 ): Promise<WAMessage | undefined> {
-   const values = options.map(option => (typeof option === 'string' ? option : option.name))
-   const images = options.map(option => (typeof option === 'string' ? undefined : option.image))
+   const values = options.map((option) => (typeof option === 'string' ? option : option.name))
+   const images = options.map((option) => (typeof option === 'string' ? undefined : option.image))
    const quoted = quotedOf(m)
    const sendOptions = quoted ? { quoted } : {}
    const selectableCount = multiselect ? values.length : 1
 
    if (!images.some(Boolean)) {
-      return sock.sendMessage(
-         chat,
-         { poll: { name, values, selectableCount } },
-         sendOptions
-      )
+      return sock.sendMessage(chat, { poll: { name, values, selectableCount } }, sendOptions)
    }
 
    const hashes = await Promise.all(
-      images.map(async image =>
+      images.map(async (image) =>
          createHash('sha256')
             .update(image ? await getBuffer(image) : Buffer.alloc(0))
             .digest()
@@ -75,7 +71,7 @@ export async function sendPoll(
 
 export interface PollResult {
    name: string
-   votes: { name: string, count: number }[]
+   votes: { name: string; count: number }[]
 }
 
 /**
@@ -93,7 +89,7 @@ export function pollResult(
       {
          pollResultSnapshotMessage: {
             name: result.name,
-            pollVotes: result.votes.map(vote => ({
+            pollVotes: result.votes.map((vote) => ({
                optionName: vote.name,
                optionVoteCount: vote.count
             }))

@@ -1,5 +1,4 @@
 import { EventEmitter } from 'node:events'
-import { pino, type Logger } from 'pino'
 import type {
    ConnectionState,
    Contact,
@@ -8,9 +7,10 @@ import type {
    WABrowserDescription,
    WASocket
 } from 'baileys'
+import { type Logger, pino } from 'pino'
 import { createSession, type SessionHandle } from '../session/index.js'
 import type { ConnectionOpts } from '../types/options.js'
-import { resolveEngine, type Engine } from './engine.js'
+import { type Engine, resolveEngine } from './engine.js'
 import { ZirconiumError } from './errors.js'
 
 export type ClientSocketOptions = Partial<Omit<UserFacingSocketConfig, 'auth'>>
@@ -110,7 +110,8 @@ export class Connection extends EventEmitter {
       if (this.connecting) return
       this.connecting = true
       try {
-         const engine = (this.engine ??= resolveEngine(this.options.engines))
+         if (!this.engine) this.engine = resolveEngine(this.options.engines)
+         const engine = this.engine
          this.session ??= await createSession(engine, this.options.create_session)
          this.stopped = false
          if (!this.sock) {
@@ -135,7 +136,7 @@ export class Connection extends EventEmitter {
                   ? { markOnlineOnConnect: this.options.online }
                   : {}),
                autoConnect: false,
-               reconnect: context => reconnectDelay(context, engine.DisconnectReason),
+               reconnect: (context) => reconnectDelay(context, engine.DisconnectReason),
                auth,
                logger: this.logger
             })
@@ -185,7 +186,7 @@ export class Connection extends EventEmitter {
       const sock = this.sock
       this.sock = undefined
       this.ready = false
-      void sock?.disconnect().catch(error => this.reportError(error))
+      void sock?.disconnect().catch((error) => this.reportError(error))
    }
 
    attach(): void {
@@ -194,8 +195,8 @@ export class Connection extends EventEmitter {
       sock.ev.on('creds.update', () => {
          void this.session?.saveCreds()
       })
-      sock.ev.on('connection.update', update => {
-         void this.handleConnection(update).catch(error => this.reportError(error))
+      sock.ev.on('connection.update', (update) => {
+         void this.handleConnection(update).catch((error) => this.reportError(error))
       })
    }
 
@@ -226,9 +227,8 @@ export class Connection extends EventEmitter {
       this.ready = false
       if (this.stopped) return
 
-      const statusCode = (
-         lastDisconnect?.error as { output?: { statusCode?: number } } | undefined
-      )?.output?.statusCode
+      const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)
+         ?.output?.statusCode
 
       const reasons = this.engine?.DisconnectReason
       const action = reasons ? connectionAction(statusCode, reasons) : 'reconnect'

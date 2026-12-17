@@ -7,7 +7,9 @@ import { PluginRegistry } from '../src/plugins/registry.js'
 describe('example bot', () => {
    it('ships loadable plugins', async () => {
       const registry = new PluginRegistry()
-      const loaded = await loadPlugins(registry, { directory: join(process.cwd(), 'example', 'plugins') })
+      const loaded = await loadPlugins(registry, {
+         directory: join(process.cwd(), 'example', 'plugins')
+      })
       expect(loaded.length).toBeGreaterThan(0)
       expect(registry.has('hello')).toBe(true)
       expect(registry.has('menu')).toBe(true)

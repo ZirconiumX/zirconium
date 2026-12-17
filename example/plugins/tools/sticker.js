@@ -9,7 +9,10 @@ export const run = {
             return
          }
          const buffer = await m.quoted.download()
-         await client.sendSticker(m.chat, buffer, m, { packname: 'Zirconium', author: 'Example bot' })
+         await client.sendSticker(m.chat, buffer, m, {
+            packname: 'Zirconium',
+            author: 'Example bot'
+         })
       } catch (error) {
          console.error(error)
          await client.reply(m.chat, 'Failed to create the sticker.', m)

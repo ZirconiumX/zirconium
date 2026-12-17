@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WASocket } from 'baileys'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
    upload: vi.fn(),
@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
    getUpload: vi.fn()
 }))
 
-vi.mock('baileys', async importOriginal => {
+vi.mock('baileys', async (importOriginal) => {
    const actual = await importOriginal<typeof import('baileys')>()
    return {
       ...actual,
@@ -21,7 +21,7 @@ const { sendMessageModify } = await import('../../src/messaging/text.js')
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01])
 
 function fakeSocket() {
-   const sent: { jid: string, content: any, options: any }[] = []
+   const sent: { jid: string; content: any; options: any }[] = []
    const config = { logger: { level: 'silent' } }
    const sock = {
       ws: { config },
@@ -102,5 +102,15 @@ describe('sendMessageModify thumbnails', () => {
       })
       expect(sent[0]!.content.linkPreview).toBeTruthy()
       expect(sent[0]!.content.contextInfo).toBeUndefined()
+   })
+
+   it('rejects unsupported ratio and icon options', async () => {
+      const { sock } = fakeSocket()
+      await expect(
+         sendMessageModify(sock, 'chat', 'look', undefined, { ratio: 'landscape' })
+      ).rejects.toMatchObject({ code: 'NOT_SUPPORTED' })
+      await expect(
+         sendMessageModify(sock, 'chat', 'look', undefined, { icon: 'https://icon' })
+      ).rejects.toMatchObject({ code: 'NOT_SUPPORTED' })
    })
 })

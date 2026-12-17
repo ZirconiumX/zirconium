@@ -1,6 +1,5 @@
+import type { proto, WAMessage, WAMessageKey, WASocket } from 'baileys'
 import { describe, expect, it, vi } from 'vitest'
-import type { WAMessage, WAMessageKey, WASocket } from 'baileys'
-import { proto } from 'baileys'
 import { serializeMessage } from '../../src/message/serialize.js'
 
 function fakeSocket(): WASocket {
