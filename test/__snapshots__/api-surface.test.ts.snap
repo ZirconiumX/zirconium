@@ -12,6 +12,7 @@ exports[`public API > exposes a stable set of messaging entry exports 1`] = `
   "reply",
   "replyButton",
   "runFfmpeg",
+  "sendAlbumMessage",
   "sendCarousel",
   "sendContact",
   "sendFile",

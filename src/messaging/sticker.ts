@@ -13,6 +13,11 @@ export interface SendStickerOptions {
    lock?: boolean
    /** Reserved for a later phase (currently ignored). */
    premium?: boolean
+   /**
+    * Sound to play with the sticker (Ogg Opus or MP4/M4A). WhatsApp limits it to
+    * 1 MB and 30 seconds, and channels, statuses and bots reject it.
+    */
+   sound?: string | Buffer
 }
 
 /**
@@ -34,6 +39,11 @@ export async function sendSticker(
       'sticker-pack-name': options.packname ?? '',
       'sticker-pack-publisher': options.author ?? ''
    })
+   const sound = options.sound === undefined ? undefined : await getBuffer(options.sound)
    const quoted = quotedOf(m)
-   return sock.sendMessage(chat, { sticker }, quoted ? { quoted } : {})
+   return sock.sendMessage(
+      chat,
+      sound === undefined ? { sticker } : { sticker, sound },
+      quoted ? { quoted } : {}
+   )
 }

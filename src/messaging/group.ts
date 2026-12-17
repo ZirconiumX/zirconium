@@ -12,6 +12,8 @@ export interface GroupStatusContent {
    background?: string
    /** Text color, e.g. "#222222". */
    color?: string
+   /** Font type sent by WhatsApp Web for text statuses (default 6, bold sans). */
+   font?: number
 }
 
 export interface GroupStatusOptions {
@@ -75,7 +77,8 @@ export async function groupStatus(
          extendedTextMessage: {
             text: content.text ?? '',
             ...(content.background ? { backgroundArgb: hexToArgb(content.background) } : {}),
-            ...(content.color ? { textArgb: hexToArgb(content.color) } : {})
+            ...(content.color ? { textArgb: hexToArgb(content.color) } : {}),
+            ...(content.font !== undefined ? { font: content.font } : {})
          }
       },
       undefined,

@@ -87,6 +87,54 @@ export async function sendFile(
    )
 }
 
+export interface AlbumItem {
+   url: string | Buffer
+   caption?: string
+   type?: 'image' | 'video'
+}
+
+/**
+ * Send an album of images and/or videos. Each item's kind defaults to its detected
+ * mime type (video for `video/*`, image otherwise) and can be overridden with `type`.
+ */
+export async function sendAlbumMessage(
+   sock: WASocket,
+   chat: string,
+   items: AlbumItem[],
+   m?: QuotedLike
+): Promise<WAMessage | undefined> {
+   const quoted = quotedOf(m)
+   const sendOptions = quoted ? { quoted } : {}
+   const resolved = await Promise.all(
+      items.map(async item => {
+         const buffer = await getBuffer(item.url)
+         const detected = await fileTypeFromBuffer(buffer)
+         const type = item.type ?? (detected?.mime.startsWith('video/') ? 'video' : 'image')
+         return { buffer, caption: item.caption, type }
+      })
+   )
+   const expectedImageCount = resolved.filter(item => item.type === 'image').length
+   const expectedVideoCount = resolved.filter(item => item.type === 'video').length
+   const album = await sock.sendMessage(
+      chat,
+      { album: { expectedImageCount, expectedVideoCount } },
+      sendOptions
+   )
+   if (!album) return undefined
+
+   for (const item of resolved) {
+      const association = { type: 'MEDIA_ALBUM' as const, parent: album }
+      const caption = item.caption !== undefined ? { caption: item.caption } : {}
+      await sock.sendMessage(
+         chat,
+         item.type === 'video'
+            ? { video: item.buffer, ...caption, association }
+            : { image: item.buffer, ...caption, association }
+      )
+   }
+   return album
+}
+
 /**
  * Send a video note (PTV). WhatsApp limits these to 10 seconds.
  */

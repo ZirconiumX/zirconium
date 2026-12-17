@@ -104,11 +104,8 @@ describe('interactive helpers', () => {
                buttonParamsJson: JSON.stringify({ display_text: 'OWNER', id: '.owner' })
             },
             {
-               name: 'cta_url',
-               buttonParamsJson: JSON.stringify({
-                  display_text: 'Rest API',
-                  url: 'https://api.neoxr.my.id'
-               })
+               name: 'quick_reply',
+               buttonParamsJson: JSON.stringify({ display_text: 'PING', id: '.ping' })
             }
          ],
          quoted,
@@ -123,9 +120,10 @@ describe('interactive helpers', () => {
          id: '.owner',
          text: 'OWNER'
       })
-      expect(interactive.nativeFlow.buttons[1]).toMatchObject({
-         type: 'cta_url',
-         url: 'https://api.neoxr.my.id'
+      expect(interactive.nativeFlow.buttons[1]).toEqual({
+         type: 'quick_reply',
+         id: '.ping',
+         text: 'PING'
       })
       expect(sent[0]!.options.quoted).toBe(quoted)
    })

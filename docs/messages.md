@@ -26,7 +26,7 @@ await client.sendMessageModify(chat, 'Check this', m, {
 })
 ```
 
-`largeThumb` and `ads` are reserved for a later phase.
+`largeThumb: true` uploads the thumbnail as high quality media. `ads` is reserved for a later phase.
 
 ### Fake quotes
 
@@ -59,6 +59,13 @@ await client.sendFile(chat, './photo.jpg', '', '', m, { viewOnce: true })
 
 // video note (max 10 s)
 await client.sendPtv(chat, './video.mp4', m)
+
+// album: one parent message plus each media item
+await client.sendAlbumMessage(chat, [
+   { url: './first.jpg', caption: 'First' },
+   { url: './second.jpg', caption: 'Second' },
+   { url: './clip.mp4', caption: 'Video' }
+], m)
 ```
 
 Stickers need FFmpeg for non-webp inputs:
@@ -66,6 +73,7 @@ Stickers need FFmpeg for non-webp inputs:
 ```js
 await client.sendSticker(chat, './image.png', m, { packname: 'Pack', author: 'Me' })
 await client.sendSticker(chat, './animation.gif', m) // animated
+await client.sendSticker(chat, './image.webp', m, { sound: './sound.ogg' }) // sticker with sound (1 MB / 30 s max)
 ```
 
 Reserved: `APIC`, `thumbnail` and `photo_live` (sendFile), `meta`/`lock`/`premium` (sticker).
@@ -107,6 +115,22 @@ const buttons = [{
    name: 'quick_reply',
    buttonParamsJson: JSON.stringify({ display_text: 'OWNER', id: '.owner' })
 }, {
+   name: 'quick_reply',
+   buttonParamsJson: JSON.stringify({ display_text: 'PING', id: '.ping' })
+}]
+
+await client.sendIAMessage(chat, buttons, m, {
+   header: 'Header',
+   content: 'Pick an option',
+   footer: 'Footer',
+   media: 'https://example.com/cover.jpg' // optional image/video header
+})
+```
+
+Quick replies and call-to-action buttons cannot be mixed in one message (WhatsApp does not render it). A message holds at most 10 quick replies or 3 CTAs; Zirconium throws `INVALID_BUTTONS` before sending. Send CTAs separately:
+
+```js
+const ctas = [{
    name: 'cta_url',
    buttonParamsJson: JSON.stringify({ display_text: 'Website', url: 'https://example.com' })
 }, {
@@ -117,12 +141,7 @@ const buttons = [{
    buttonParamsJson: JSON.stringify({ display_text: 'Call', phone_number: '628123' })
 }]
 
-await client.sendIAMessage(chat, buttons, m, {
-   header: 'Header',
-   content: 'Pick an option',
-   footer: 'Footer',
-   media: 'https://example.com/cover.jpg' // optional image/video header
-})
+await client.sendIAMessage(chat, ctas, m, { content: 'Call to action' })
 ```
 
 `v2` is reserved. With `multiple`, the buttons are also collected in a selectable list:
@@ -166,7 +185,7 @@ await client.replyButton(chat, [
 ## Group status
 
 ```js
-await client.groupStatus(groupJid, { text: 'Hi!', background: '#FF0000', color: '#222222' })
+await client.groupStatus(groupJid, { text: 'Hi!', background: '#FF0000', color: '#222222', font: 6 })
 await client.groupStatus(groupJid, { media: './photo.jpg', caption: 'Photo' })
 await client.groupStatus(groupJid, m.quoted.message) // forward a message as a status
 ```

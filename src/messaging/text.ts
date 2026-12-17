@@ -1,4 +1,12 @@
-import { generateMessageIDV2, type WAMessage, type WAMessageKey, type WASocket, type WAUrlInfo } from 'baileys'
+import {
+   generateMessageIDV2,
+   getWAUploadToServer,
+   prepareWAMessageMedia,
+   type WAMessage,
+   type WAMessageKey,
+   type WASocket,
+   type WAUrlInfo
+} from 'baileys'
 import { getBuffer, mimeOf, sleep } from '../core/utils.js'
 import { toJpeg } from './media/index.js'
 import { quotedOf, type QuotedLike } from './quote.js'
@@ -94,7 +102,7 @@ export interface ModifyOptions extends TextOptions {
    /** Thumbnail as a path, URL or Buffer. Converted to JPEG when needed. */
    thumbnail?: string | Buffer
    url?: string
-   /** Reserved: high quality thumbnail upload is not implemented yet. */
+   /** Upload the thumbnail as high quality media instead of a small inline preview. */
    largeThumb?: boolean
    /** Reserved: currently no effect. */
    ads?: boolean
@@ -124,6 +132,14 @@ export async function sendMessageModify(
       title: options.title ?? '',
       description: options.description ?? '',
       ...(jpegThumbnail ? { jpegThumbnail } : {})
+   }
+   if (options.largeThumb && jpegThumbnail) {
+      const upload = getWAUploadToServer(sock.ws.config, sock.refreshMediaConn)
+      const prepared = await prepareWAMessageMedia(
+         { image: jpegThumbnail },
+         { upload, logger: sock.ws.config.logger }
+      )
+      if (prepared.imageMessage) linkPreview.highQualityThumbnail = prepared.imageMessage
    }
    const quoted = quotedOf(m)
    return sock.sendMessage(chat, { text, linkPreview }, {

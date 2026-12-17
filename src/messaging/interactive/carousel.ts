@@ -4,6 +4,7 @@ import type {
    WAMessage,
    WASocket
 } from 'baileys'
+import { ZirconiumError } from '../../core/errors.js'
 import { quotedOf, type QuotedLike } from '../quote.js'
 import { buttonsOf, mediaHeader, type RawButton } from './shared.js'
 
@@ -30,9 +31,13 @@ export async function sendCarousel(
    const converted: InteractiveCarouselCard[] = await Promise.all(
       cards.map(async card => {
          const media = card.header?.imageMessage ?? card.header?.videoMessage ?? card.image
-         const header: InteractiveHeader = media
-            ? await mediaHeader(media)
-            : { title: card.text ?? '' }
+         if (!media) {
+            throw new ZirconiumError(
+               'WhatsApp requires every carousel card to have an image or video header.',
+               'INVALID_BUTTONS'
+            )
+         }
+         const header: InteractiveHeader = await mediaHeader(media)
          const buttons = buttonsOf(card.nativeFlowMessage?.buttons ?? card.buttons ?? [])
          return {
             header,

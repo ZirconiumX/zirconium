@@ -22,7 +22,13 @@ import {
    type RawButton,
    type ReplyButtonOptions
 } from '../messaging/interactive/index.js'
-import { sendFile as sendFileHelper, sendPtv as sendPtvHelper, type SendFileOptions } from '../messaging/media/index.js'
+import {
+   sendAlbumMessage as sendAlbumMessageHelper,
+   sendFile as sendFileHelper,
+   sendPtv as sendPtvHelper,
+   type AlbumItem,
+   type SendFileOptions
+} from '../messaging/media/index.js'
 import { sendMetaMsg as sendMetaMsgHelper, type MetaOptions, type MetaSection } from '../messaging/meta.js'
 import {
    pollResult as pollResultHelper,
@@ -224,6 +230,17 @@ export class Client extends EventEmitter {
       options?: SendFileOptions
    ): Promise<WAMessage | undefined> {
       return sendFileHelper(this.socket, chat, source, filename, caption, m, options)
+   }
+
+   /**
+    * Send an album of images and/or videos.
+    */
+   sendAlbumMessage(
+      chat: string,
+      items: AlbumItem[],
+      m?: QuotedLike
+   ): Promise<WAMessage | undefined> {
+      return sendAlbumMessageHelper(this.socket, chat, items, m)
    }
 
    /**

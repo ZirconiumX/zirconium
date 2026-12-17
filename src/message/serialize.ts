@@ -2,6 +2,7 @@ import { pino, type Logger } from 'pino'
 import {
    areJidsSameUser,
    getContentType,
+   getInteractiveResponse,
    isJidBroadcast,
    isJidGroup,
    isJidStatusBroadcast,
@@ -68,6 +69,10 @@ export function serializeMessage(
    const isGroup = Boolean(isJidGroup(chat))
    const contextInfo = (msg.contextInfo ?? {}) as proto.IContextInfo
    const text = extractText(content, mtype)
+   const interactive = getInteractiveResponse(message)
+   const interactiveBody = interactive
+      ? interactive.id || ('text' in interactive ? interactive.text : '')
+      : ''
    const mentionedJid = (contextInfo.mentionedJid ?? []).filter(
       (jid): jid is string => typeof jid === 'string'
    )
@@ -109,7 +114,7 @@ export function serializeMessage(
       msg,
       mtype,
       text,
-      body: extractBody(msg, text),
+      body: extractBody(msg, text) || interactiveBody,
       mentionedJid,
       quoted,
       ...(media ? { isMedia: true, media } : {}),

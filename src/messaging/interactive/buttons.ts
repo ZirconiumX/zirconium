@@ -1,6 +1,38 @@
-import type { WAMessage, WASocket } from 'baileys'
+import type { NativeFlowButton, WAMessage, WASocket } from 'baileys'
+import { ZirconiumError } from '../../core/errors.js'
 import { quotedOf, type QuotedLike } from '../quote.js'
 import { buttonParams, buttonsOf, mediaHeader, type RawButton } from './shared.js'
+
+const CALL_TO_ACTION_TYPES = new Set(['cta_url', 'cta_call', 'cta_copy'])
+
+function isCallToAction(button: NativeFlowButton): boolean {
+   const kind = (button as { type?: string, name?: string }).type
+      ?? (button as { type?: string, name?: string }).name
+   return typeof kind === 'string' && CALL_TO_ACTION_TYPES.has(kind)
+}
+
+function validateButtons(buttons: NativeFlowButton[]): void {
+   const callToActions = buttons.filter(isCallToAction).length
+   const quickReplies = buttons.length - callToActions
+   if (quickReplies > 0 && callToActions > 0) {
+      throw new ZirconiumError(
+         'WhatsApp does not render a message that mixes quick replies and call-to-action buttons.',
+         'INVALID_BUTTONS'
+      )
+   }
+   if (quickReplies > 10) {
+      throw new ZirconiumError(
+         `WhatsApp supports at most 10 quick reply buttons, received ${quickReplies}.`,
+         'INVALID_BUTTONS'
+      )
+   }
+   if (callToActions > 3) {
+      throw new ZirconiumError(
+         `WhatsApp supports at most 3 call-to-action buttons, received ${callToActions}.`,
+         'INVALID_BUTTONS'
+      )
+   }
+}
 
 export interface IAMessageOptions {
    header?: string
@@ -49,6 +81,7 @@ export async function sendIAMessage(
          ]
       })
    }
+   validateButtons(nativeButtons)
    const header = options.media
       ? await mediaHeader(options.media, options.header)
       : options.header

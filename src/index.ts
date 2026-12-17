@@ -29,7 +29,7 @@ export type {
    QuotedLike,
    TextOptions
 } from './messaging/text.js'
-export type { SendFileOptions } from './messaging/media/index.js'
+export type { AlbumItem, SendFileOptions } from './messaging/media/index.js'
 export type { SendStickerOptions } from './messaging/sticker.js'
 export type { ContactInfo, OrgInfo } from './messaging/contact.js'
 export type { GroupStatusContent, GroupStatusOptions } from './messaging/group.js'

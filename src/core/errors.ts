@@ -9,6 +9,7 @@ export type ZirconiumErrorCode =
    | 'CONNECTION_REJECTED'
    | 'PAIRING_FAILED'
    | 'NOT_CONNECTED'
+   | 'INVALID_BUTTONS'
 
 /**
  * Error thrown by Zirconium with a machine readable code.

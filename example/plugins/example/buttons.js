@@ -11,11 +11,8 @@ export const run = {
                buttonParamsJson: JSON.stringify({ display_text: 'Ping', id: '.ping' })
             },
             {
-               name: 'cta_url',
-               buttonParamsJson: JSON.stringify({
-                  display_text: 'Repository',
-                  url: 'https://github.com/ZirconiumX/zirconium'
-               })
+               name: 'quick_reply',
+               buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' })
             }
          ],
          m,
