@@ -1,4 +1,5 @@
 import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as baileys from 'baileys'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -10,7 +11,7 @@ import { LocalSessionStore } from '../src/session/local.js'
 let directory: string
 
 beforeEach(async () => {
-   directory = await mkdtemp(join('/tmp/opencode', 'zirconium-'))
+   directory = await mkdtemp(join(tmpdir(), 'zirconium-'))
 })
 
 afterEach(async () => {

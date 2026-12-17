@@ -1,4 +1,5 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pino } from 'pino'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +15,7 @@ import type { MessageContext } from '../src/types/message.js'
 let directory: string
 
 beforeEach(async () => {
-   directory = await mkdtemp(join('/tmp/opencode', 'zirconium-plugins-'))
+   directory = await mkdtemp(join(tmpdir(), 'zirconium-plugins-'))
 })
 
 afterEach(async () => {

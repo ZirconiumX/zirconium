@@ -1,4 +1,5 @@
 import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as baileys from 'baileys'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -14,7 +15,7 @@ const hasNodeSqlite = await import('node:sqlite').then(
 )
 
 beforeEach(async () => {
-   directory = await mkdtemp(join('/tmp/opencode', 'zirconium-adapters-'))
+   directory = await mkdtemp(join(tmpdir(), 'zirconium-adapters-'))
 })
 
 afterEach(async () => {
