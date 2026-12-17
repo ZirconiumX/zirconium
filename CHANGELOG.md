@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Added `sendAlbumMessage` (album parent message plus `MEDIA_ALBUM` associations)
+- Stickers can carry a sound track through the `sound` option
+- Group status text supports `font` in addition to background and text colors
+- Interactive messages are validated before sending: at most 10 quick replies or 3 call-to-action buttons, no mixing, and carousel cards require a media header (`INVALID_BUTTONS`)
+- `sendMessageModify` supports `largeThumb` by uploading a high quality thumbnail
+- The message `body` falls back to Baileys' `getInteractiveResponse()`
+
 ## 0.2.1
 
 - Reconnect policy follows WhatsApp status codes: immediate reconnect after pairing (515), stop when the connection was replaced (440) or rejected (403/411), clear the session on logout (401)
