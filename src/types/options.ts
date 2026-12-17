@@ -1,4 +1,4 @@
-import type { SessionOptions } from './session.js'
+import type { SessionOptions } from '../session/types.js'
 
 export type StealthDevice = 'ios' | 'android' | 'web' | 'desktop'
 

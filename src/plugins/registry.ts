@@ -1,4 +1,4 @@
-import type { Plugin } from '../types/plugin.js'
+import type { Plugin } from './types.js'
 
 function usagesOf(plugin: Plugin): string[] {
    if (!plugin.usage) return []

@@ -1,7 +1,7 @@
 import { Config } from '../core/config.js'
 import type { Client } from '../core/client.js'
 import type { MessageContext } from '../types/message.js'
-import type { Plugin, PluginContext } from '../types/plugin.js'
+import type { Plugin, PluginContext } from './types.js'
 import type { PluginRegistry } from './registry.js'
 
 /**

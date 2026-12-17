@@ -1,6 +1,6 @@
 import type { AuthenticationState, SignalDataSet, SignalDataTypeMap } from 'baileys'
 import type { Engine } from '../core/engine.js'
-import type { SessionStore } from '../types/session.js'
+import type { SessionStore } from './types.js'
 
 /**
  * Build a Baileys AuthenticationState on top of any SessionStore.

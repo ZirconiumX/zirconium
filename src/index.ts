@@ -22,7 +22,7 @@ export { executePlugins } from './plugins/executor.js'
 export type { ExecutorOptions, LimitStore } from './plugins/executor.js'
 export * as Utils from './core/utils.js'
 
-export type { Plugin, PluginContext } from './types/plugin.js'
+export type { Plugin, PluginContext } from './plugins/types.js'
 export type {
    ModifyOptions,
    ProgressOptions,
@@ -54,5 +54,5 @@ export type {
    PresenceUpdateContext
 } from './types/events.js'
 export type { ConnectionOpts, PairingOptions, StealthDevice } from './types/options.js'
-export type { SessionOptions, SessionStore, SessionType } from './types/session.js'
+export type { SessionOptions, SessionStore, SessionType } from './session/types.js'
 export type { MediaKind, MessageContext, ReplyOptions } from './types/message.js'

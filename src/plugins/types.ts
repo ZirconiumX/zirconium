@@ -1,5 +1,5 @@
 import type { Client } from '../core/client.js'
-import type { MessageContext } from './message.js'
+import type { MessageContext } from '../types/message.js'
 
 export interface Plugin {
    /** Command aliases. A plugin without usage runs on every message. */

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import type { SessionStore } from '../types/session.js'
+import type { SessionStore } from './types.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
 
 /**

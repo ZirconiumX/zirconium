@@ -1,4 +1,4 @@
-import type { SessionStore } from '../types/session.js'
+import type { SessionStore } from './types.js'
 import { assertConfig, loadAdapter, sessionKey } from './adapter.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
 
