@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Reconnect policy follows WhatsApp status codes: immediate reconnect after pairing (515), stop when the connection was replaced (440) or rejected (403/411), clear the session on logout (401)
+- Owner checks decode JIDs with `jidDecode` instead of splitting strings
+- App-state keys are read with the `create()` proto helper (Baileys v7 removed `fromObject`)
+- Voice note conversion uses `-avoid_negative_ts make_zero`
+
 ## 0.2.0
 
 - Refactored the source tree into `core/`, `message/`, `messaging/`, `plugins/` and `session/` modules
