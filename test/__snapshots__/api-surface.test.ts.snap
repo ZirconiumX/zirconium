@@ -31,6 +31,7 @@ exports[`public API > exposes a stable set of messaging entry exports 1`] = `
   "toNativeFlowButton",
   "toSticker",
   "toVoiceNote",
+  "withAudioCover",
 ]
 `;
 
