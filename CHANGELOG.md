@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Refactored the source tree into `core/`, `message/`, `messaging/`, `plugins/` and `session/` modules
 - Extracted `Connection` from `Client`
