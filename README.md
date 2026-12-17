@@ -17,14 +17,14 @@ Lightweight, plugin-first WhatsApp bot library built on top of [Baileys](https:/
 ## Install
 
 ```bash
-npm install zirconium baileys
+npm install @zirconiumx/zirconium baileys
 ```
 
 ## Quick start
 
 ```js
 import * as baileys from 'baileys'
-import { Client, Config } from 'zirconium'
+import { Client, Config } from '@zirconiumx/zirconium'
 
 Config.setup({ owner: '6285xxxxxxxx', prefixes: ['.'] })
 
@@ -217,7 +217,7 @@ Database drivers are optional peer dependencies; install only the ones you use. 
 ## Config and Utils
 
 ```js
-import { Config, Utils } from 'zirconium'
+import { Config, Utils } from '@zirconiumx/zirconium'
 
 Config.setup({ owner: '6285', header: 'My Bot', prefixes: ['.', '!'] })
 await Utils.sleep(500)

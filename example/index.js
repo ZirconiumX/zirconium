@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as baileys from 'baileys'
-import { Client, Config } from 'zirconium'
+import { Client, Config } from '@zirconiumx/zirconium'
 import { Database } from './lib/database.js'
 
 const root = fileURLToPath(new URL('.', import.meta.url))

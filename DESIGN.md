@@ -12,7 +12,7 @@ Status: **v0.1.0** — design finalized and implemented (see `CHANGELOG.md`).
 | Topic | Decision |
 | --- | --- |
 | Language | TypeScript, ESM output plus `.d.ts` declarations |
-| Package name | `zirconium` |
+| Package name | `@zirconiumx/zirconium` |
 | API target | Full parity with the `@neoxr/wb` v6 feature set |
 | Session storage | Pluggable backends behind one `SessionStore` interface |
 | Runtime | Node.js >= 20 |
@@ -133,7 +133,7 @@ zirconium/
 ### 5.1 `Client`
 
 ```ts
-import { Client } from 'zirconium'
+import { Client } from '@zirconiumx/zirconium'
 
 const client = new Client(connectionOpts, baileysOpts)
 ```
