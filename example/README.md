@@ -28,5 +28,6 @@ Then link the device from WhatsApp: **Linked devices → Link a device**.
 | `lib/database.js` | Tiny JSON database (the library does not ship one) |
 | `plugins/` | Example plugins: commands, owner/limit guards, a non-command plugin |
 
-Try `.menu`, `.ping`, `.hello`, `.limit`, or quote an image and send `.sticker`.
+Try `.menu`, `.ping`, `.hello`, `.limit`, `.poll Yes | No`, `.buttons`, `.meta`,
+or quote an image and send `.sticker`.
 A plain `thanks` message is answered by the non-command plugin.

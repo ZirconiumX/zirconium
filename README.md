@@ -2,6 +2,12 @@
 
 Lightweight, plugin-first WhatsApp bot library built on top of [Baileys](https://github.com/WhiskeySockets/Baileys).
 
+[![npm](https://img.shields.io/npm/v/@zirconiumx/zirconium)](https://www.npmjs.com/package/@zirconiumx/zirconium)
+[![CI](https://github.com/ZirconiumX/zirconium/actions/workflows/ci.yml/badge.svg)](https://github.com/ZirconiumX/zirconium/actions/workflows/ci.yml)
+[![Coverage](https://github.com/ZirconiumX/zirconium/actions/workflows/coverage.yml/badge.svg)](https://github.com/ZirconiumX/zirconium/actions/workflows/coverage.yml)
+[![License](https://img.shields.io/npm/l/@zirconiumx/zirconium)](./LICENSE)
+[![Node](https://img.shields.io/node/v/@zirconiumx/zirconium)](https://nodejs.org)
+
 - ESM-only, TypeScript, Node >= 20
 - Plugin system: one file can hold one or many plugins, with guards (group, private, owner, limit, cooldown)
 - Full messaging helpers: text, media, stickers, polls, contacts, buttons, carousel, group status, rich ("meta") messages
@@ -182,7 +188,7 @@ client.on('presence.update', ctx => {})
 client.on('lid-mapping', ctx => {})
 ```
 
-Every raw Baileys event is still available through `client.sock.ev`.
+Every raw Baileys event is still available through `client.sock.ev`. See [`docs/events.md`](./docs/events.md) for payload details.
 
 ## Message context
 
