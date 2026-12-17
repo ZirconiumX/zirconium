@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`public API > exposes a stable set of runtime exports 1`] = `
+[
+  "Client",
+  "Config",
+  "LocalSessionStore",
+  "MongoSessionStore",
+  "MySqlSessionStore",
+  "PluginRegistry",
+  "PostgresSessionStore",
+  "RedisSessionStore",
+  "SqliteSessionStore",
+  "Utils",
+  "ZirconiumError",
+  "attachEvents",
+  "createSession",
+  "executePlugins",
+  "loadPlugins",
+  "resolveEngine",
+  "serializeMessage",
+]
+`;
