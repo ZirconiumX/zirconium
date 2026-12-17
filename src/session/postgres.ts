@@ -55,6 +55,17 @@ export class PostgresSessionStore implements SessionStore {
       ])
    }
 
+   async *listIds(type: string): AsyncIterable<string> {
+      const prefix = `${sessionKey(this.prefix, type)}-`
+      const result = await this.pool.query(
+         "SELECT session_key FROM zirconium_sessions WHERE session_key LIKE $1 ESCAPE '\\'",
+         [`${escapeLike(sessionKey(this.prefix, type))}-%`]
+      )
+      for (const row of result.rows) {
+         yield (row.session_key as string).slice(prefix.length)
+      }
+   }
+
    async clear(): Promise<void> {
       await this.pool.query("DELETE FROM zirconium_sessions WHERE session_key LIKE $1 ESCAPE '\\'", [
          `${escapeLike(this.prefix)}:%`

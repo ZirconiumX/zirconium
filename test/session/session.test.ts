@@ -73,6 +73,21 @@ describe('LocalSessionStore', () => {
       expect(Buffer.from(keys['1']!.private).toString()).toBe('a')
    })
 
+   it('lists the ids stored for a key type', async () => {
+      const engine = resolveEngine([baileys])
+      const session = await createSession(engine, { type: 'local', session: directory })
+      await session.state.keys.set({
+         'pre-key': {
+            1: { private: Buffer.from('a'), public: Buffer.from('b') },
+            2: { private: Buffer.from('c'), public: Buffer.from('d') }
+         },
+         session: { other: Buffer.from('e') }
+      })
+      const ids: string[] = []
+      for await (const id of session.state.keys.listIds!('pre-key')) ids.push(id)
+      expect(ids.sort()).toEqual(['1', '2'])
+   })
+
    it('round-trips app-state-sync-key records', async () => {
       const engine = resolveEngine([baileys])
       const session = await createSession(engine, { type: 'local', session: directory })

@@ -3,8 +3,13 @@ import { assertConfig, loadAdapter, sessionKey } from './adapter.js'
 
 const escapeRegex = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+interface MongoCursor {
+   toArray(): Promise<{ _id: string }[]>
+}
+
 interface MongoCollection {
    findOne(filter: object): Promise<{ value?: unknown } | null>
+   find(filter: object): MongoCursor
    updateOne(filter: object, update: object, options: object): Promise<unknown>
    deleteOne(filter: object): Promise<unknown>
    deleteMany(filter: object): Promise<unknown>
@@ -53,6 +58,16 @@ export class MongoSessionStore implements SessionStore {
 
    async delete(key: string): Promise<void> {
       await this.collection.deleteOne({ _id: sessionKey(this.prefix, key) })
+   }
+
+   async *listIds(type: string): AsyncIterable<string> {
+      const prefix = `${sessionKey(this.prefix, type)}-`
+      const cursor = this.collection.find({
+         _id: { $regex: `^${escapeRegex(sessionKey(this.prefix, type))}-` }
+      })
+      for (const document of await cursor.toArray()) {
+         yield document._id.slice(prefix.length)
+      }
    }
 
    async clear(): Promise<void> {

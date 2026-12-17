@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import type { SessionStore } from './types.js'
 import { jsonReplacer, jsonReviver } from './codec.js'
@@ -73,6 +73,27 @@ export class LocalSessionStore implements SessionStore {
             if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
          }
       })
+   }
+
+   /**
+    * Yield the ids stored for a Signal key type by listing the session folder.
+    *
+    * Ids containing characters rewritten by {@link fixFileName} (for example
+    * `/`) are returned in their file-safe form.
+    */
+   async *listIds(type: string): AsyncIterable<string> {
+      const prefix = `${fixFileName(type)}-`
+      let entries: string[]
+      try {
+         entries = await readdir(this.directory)
+      } catch (error) {
+         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return
+         throw error
+      }
+      for (const filename of entries) {
+         if (!filename.startsWith(prefix) || !filename.endsWith('.json')) continue
+         yield filename.slice(prefix.length, -'.json'.length)
+      }
    }
 
    async clear(): Promise<void> {

@@ -39,6 +39,22 @@ export class RedisSessionStore implements SessionStore {
       await this.client.del(sessionKey(this.prefix, key))
    }
 
+   async *listIds(type: string): AsyncIterable<string> {
+      const prefix = `${sessionKey(this.prefix, type)}-`
+      let cursor = '0'
+      do {
+         const [next, keys] = await this.client.scan(
+            cursor,
+            'MATCH',
+            `${sessionKey(this.prefix, type)}-*`,
+            'COUNT',
+            '100'
+         )
+         cursor = next
+         for (const key of keys) yield key.slice(prefix.length)
+      } while (cursor !== '0')
+   }
+
    async clear(): Promise<void> {
       let cursor = '0'
       do {

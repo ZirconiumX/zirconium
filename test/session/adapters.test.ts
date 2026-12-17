@@ -50,6 +50,20 @@ describe.skipIf(!hasNodeSqlite)('sqlite session', () => {
       }
    })
 
+   it('lists the ids stored for a key type', async () => {
+      const store = await SqliteSessionStore.create(join(directory, 'session.sqlite'), 'bot')
+      try {
+         await store.write('pre-key-1', {})
+         await store.write('pre-key-2', {})
+         await store.write('session-other', {})
+         const ids: string[] = []
+         for await (const id of store.listIds('pre-key')) ids.push(id)
+         expect(ids.sort()).toEqual(['1', '2'])
+      } finally {
+         store.close()
+      }
+   })
+
    it('clears only its own namespace', async () => {
       const path = join(directory, 'session.sqlite')
       const first = await SqliteSessionStore.create(path, 'first')

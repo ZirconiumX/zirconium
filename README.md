@@ -93,6 +93,8 @@ const client = new Client(connectionOptions, baileysSocketOptions)
 
 The second argument is passed to `makeWASocket` (`browser`, `version`, `logger`, ...). Zirconium fills `auth`, `logger` and the resolved version for you.
 
+Production socket settings (message store, group cache, retry counters, presence, ignore list and reconnect codes) are covered in [`docs/socket-config.md`](./docs/socket-config.md).
+
 ### Client members
 
 | Member | Description |

@@ -66,6 +66,16 @@ export class SqliteSessionStore implements SessionStore {
          .run(sessionKey(this.prefix, key))
    }
 
+   async *listIds(type: string): AsyncIterable<string> {
+      const prefix = `${sessionKey(this.prefix, type)}-`
+      const rows = this.db
+         .prepare("SELECT session_key FROM zirconium_sessions WHERE session_key LIKE ? ESCAPE '\\'")
+         .all(`${escapeLike(sessionKey(this.prefix, type))}-%`) as { session_key: string }[]
+      for (const row of rows) {
+         yield row.session_key.slice(prefix.length)
+      }
+   }
+
    async clear(): Promise<void> {
       this.db
          .prepare("DELETE FROM zirconium_sessions WHERE session_key LIKE ? ESCAPE '\\'")
