@@ -4,6 +4,12 @@ on:
    release:
       types: [published]
    workflow_dispatch:
+      inputs:
+         dist_tag:
+            description: npm dist-tag
+            type: choice
+            options: [latest, next]
+            default: latest
 
 permissions:
    contents: read
@@ -27,8 +33,10 @@ jobs:
          - name: Install
            run: npm ci
 
-         # prepublishOnly runs typecheck, tests and build before publishing.
+         # prepublishOnly runs typecheck, lint, tests and build before publishing.
+         # Prereleases go to the `next` dist-tag so `latest` stays on the stable line.
          - name: Publish
-           run: npm publish --provenance --access public
+           run: npm publish --provenance --access public --tag "$DIST_TAG"
            env:
               NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+              DIST_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.dist_tag || (github.event.release.prerelease && 'next' || 'latest') }}

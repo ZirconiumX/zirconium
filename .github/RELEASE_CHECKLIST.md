@@ -1,13 +1,15 @@
 # Release checklist
 
 Maintainers only. Publishing is triggered by a GitHub release: `.github/workflows/publish.yml`
-runs when a release is published, and `prepublishOnly` runs typecheck, tests and the build before
-`npm publish --provenance`.
+runs when a release is published, and `prepublishOnly` runs typecheck, lint, tests and the build
+before `npm publish --provenance`. Prereleases are published to the `next` dist-tag; stable
+releases go to `latest`.
 
 ## 1. Prepare
 
 - [ ] `main` is green (CI on Node 20/22/24 and the session adapter job) and your checkout is up to date.
 - [ ] Pick the version: patch for fixes, minor for features or breaking changes while on `0.x`.
+- [ ] For `1.0.0`: the M4 validation checklist (`docs/validation.md`) is complete and `docs/compatibility.md` reflects the results.
 - [ ] Bump `package.json` and the lockfile: `npm version x.y.z --no-git-tag-version`
 - [ ] Add a `CHANGELOG.md` entry for `x.y.z` with the date, breaking changes first, then features and fixes.
 
@@ -42,7 +44,19 @@ runs when a release is published, and `prepublishOnly` runs typecheck, tests and
 
 - [ ] The release page and the README badge show the new version.
 
-## 5. Announce
+## 5. Release candidates
+
+Use this for `1.0.0-rc.N` (and any later prerelease):
+
+- [ ] Version is `x.y.z-rc.N` and the changelog entry is marked as a prerelease.
+- [ ] Create the GitHub release with **Set as a pre-release** checked. The workflow then publishes with `--tag next`, so `latest` keeps pointing at the stable line.
+- [ ] After propagation verify both tags:
+      `npm view @zirconiumx/zirconium dist-tags` shows `next: x.y.z-rc.N` and an unchanged `latest`.
+- [ ] Testers install with `npm install @zirconiumx/zirconium@next`.
+- [ ] At least two weeks without critical findings before promoting to the final release.
+- [ ] The final release repeats the full checklist and moves `latest` to `x.y.z`.
+
+## 6. Announce
 
 - [ ] Announce the release in GitHub Discussions and the project's usual channels.
 - [ ] Open follow-up issues for anything deferred from the release.
