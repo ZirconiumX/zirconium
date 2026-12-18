@@ -1,13 +1,14 @@
 # Socket configuration
 
 `new Client(connectionOptions, socketOptions)` passes `socketOptions` to Baileys'
-`makeWASocket`. Zirconium fills `auth` and `logger`, and resolves the WhatsApp Web
-version when you don't pass one. The options below are the ones that matter in
-production. The same object works with `makeWASocket` directly.
+`makeWASocket`. Zirconium fills in `auth` and `logger`, and resolves the WhatsApp
+Web version when you do not pass one. The options below are the ones that matter
+in production. The same object also works with `makeWASocket` directly.
 
 ## Message store: `getMessage`
 
-Baileys calls `getMessage(key)` when it needs a message it no longer has in memory:
+Baileys calls `getMessage(key)` when it needs a message that is no longer in
+memory. There are two cases:
 
 - **Retry resends.** A recipient could not decrypt a message you sent, so Baileys
   fetches it by key and sends it again. These keys always have `fromMe: true`.
@@ -17,10 +18,10 @@ Baileys calls `getMessage(key)` when it needs a message it no longer has in memo
   auth key store (messages from before 7.2.0, expired or deleted records). These
   keys can have `fromMe: false`, for example for a poll someone else created.
 
-Return the stored `proto.IMessage`, or `undefined` when you don't have it. Do not
-filter out `fromMe: false` keys. Store messages under
-`${remoteJid}:${id}:${fromMe ? 'me' : 'them'}` so that your message and theirs with
-the same id never overwrite each other:
+Return the stored `proto.IMessage`, or `undefined` when you do not have it. Do
+not filter out `fromMe: false` keys. Store messages under
+`${remoteJid}:${id}:${fromMe ? 'me' : 'them'}` so that your message and theirs
+with the same id never overwrite each other:
 
 ```js
 const store = new Map()
@@ -43,13 +44,13 @@ bots persist the store (SQLite, Redis, ...) and prune old entries.
 
 ## Group cache: `cachedGroupMetadata`
 
-Without this option, Baileys fetches the group metadata over the network before a
+Without this option, Baileys fetches group metadata over the network before a
 group send (participants, admin list, addressing mode). With
 `cachedGroupMetadata(jid)`, Baileys uses the cached copy and falls back to a fetch
 on a miss or when the cached participant list looks incomplete.
 
-The cache only helps while it is fresh, so warm it from group events and refresh it
-when the roster changes:
+The cache only helps while it is fresh, so warm it from group events and refresh
+it when the roster changes:
 
 ```js
 const groupCache = new Map()
@@ -81,12 +82,12 @@ participant) and membership changes often. A TTL or an LRU keeps it small.
 ## Retry counter: `msgRetryCounterCache`
 
 Baileys counts delivery retries per message and participant. When the counter
-passes `maxMsgRetryCount` (5 by default) it gives up on that message. If the
+passes `maxMsgRetryCount` (5 by default), it gives up on that message. If the
 counter lives in a per-socket cache, it resets on every reconnect and a broken
 message is retried forever.
 
-Keep the cache outside the connect/reconnect function and reuse the same object for
-every socket. Any `CacheStore` works (`get`, `set`, `del`, `flushAll`):
+Keep the cache outside the connect/reconnect function and reuse the same object
+for every socket. Any `CacheStore` works (`get`, `set`, `del`, `flushAll`):
 
 ```js
 const retryCounters = new Map()
@@ -104,17 +105,17 @@ const sock = makeWASocket({ auth, msgRetryCounterCache })
 const client = new Client(options, { msgRetryCounterCache })
 ```
 
-Zirconium's `Connection` keeps the socket options for the lifetime of the client and
-reuses them on reconnect, so define the cache once at startup. Without this option
-Baileys creates its own per-socket cache (one hour TTL) and closes it with the
-socket.
+Zirconium's `Connection` keeps the socket options for the lifetime of the client
+and reuses them on reconnect, so define the cache once at startup. Without this
+option, Baileys creates its own per-socket cache (one hour TTL) and closes it with
+the socket.
 
 ## Presence: `markOnlineOnConnect`
 
 Baileys marks the account online as soon as the socket connects
-(`markOnlineOnConnect: true` is the default). While the bot is online, WhatsApp does
-not push notifications to the phone. Set it to `false` when you want your phone to
-keep buzzing:
+(`markOnlineOnConnect: true` is the default). While the bot is online, WhatsApp
+does not push notifications to the phone. Set it to `false` when you want your
+phone to keep buzzing:
 
 ```js
 // makeWASocket
@@ -125,7 +126,7 @@ const client = new Client({ ...options, online: false })
 ```
 
 Zirconium's `online` connection option overrides `markOnlineOnConnect`. With
-`online: true` Zirconium also sends an `available` presence once connected.
+`online: true`, Zirconium also sends an `available` presence once connected.
 
 ## Ignore list: `shouldIgnoreJid`
 
@@ -206,8 +207,8 @@ sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
 
 A WhatsApp session (the credentials stored in `session/`) may have only one live
 socket. When a second socket connects with the same credentials, WhatsApp
-disconnects one of them with 440 (`connectionReplaced`). If both keep reconnecting
-they keep kicking each other.
+disconnects one of them with 440 (`connectionReplaced`). If both keep
+reconnecting, they keep kicking each other.
 
 - Run one process per session: no PM2 cluster mode, no two apps pointing at the
   same session directory, and no development copy next to the production bot.
@@ -216,9 +217,10 @@ they keep kicking each other.
 
 ## Pin the version
 
-The `version` option is the WhatsApp Web version sent during the handshake. When it
-is missing, Zirconium calls Baileys' `fetchLatestBaileysVersion()` on every connect,
-which is a network request on every reconnect. Pin the version you tested instead:
+The `version` option is the WhatsApp Web version sent during the handshake. When
+it is missing, Zirconium calls Baileys' `fetchLatestBaileysVersion()` on every
+connect, which is a network request on every reconnect. Pin the version you
+tested instead:
 
 ```js
 // Client: the version shipped with the installed Baileys
@@ -237,8 +239,8 @@ const sock = makeWASocket({ auth, version: [2, 3000, 1058448691] })
 
 Do not call `fetchLatestWaWebVersion()` on every connect either; if you want to
 refresh the version, do it rarely and cache the result. Pin the `baileys` package
-version too (exact range plus lockfile) so the version you tested is the version you
-deploy.
+version too (exact range plus lockfile) so the version you tested is the version
+you deploy.
 
 ## Putting it together
 

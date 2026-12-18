@@ -1,7 +1,9 @@
 # Messaging helpers
 
-Every helper is a method of `Client`. Sources accept a path, an HTTP(S) URL or a `Buffer`.
-`m` is the message context (used for quoting) and is always optional.
+Every helper in this document is a method of `Client`. Where a helper takes a
+source, it accepts a local path, an HTTP(S) URL or a `Buffer`. The message context
+`m` is always optional; pass it when the outgoing message should quote an earlier
+one.
 
 ## Text
 
@@ -17,6 +19,9 @@ await client.sendProgress(chat, 'Done!', m, { steps: 5, interval: 300 })
 
 ### Custom link previews
 
+`sendMessageModify` attaches a preview you control instead of the one WhatsApp
+generates:
+
 ```js
 await client.sendMessageModify(chat, 'Check this', m, {
    title: 'Example',
@@ -26,7 +31,10 @@ await client.sendMessageModify(chat, 'Check this', m, {
 })
 ```
 
-`largeThumb: true` uploads the thumbnail as high quality media. `ads` switches to an external ad reply card (`showAdAttribution` follows the value); add `type: 'preview-link'` to force the link preview instead. `ratio` and `icon` are reserved.
+Set `largeThumb: true` to upload the thumbnail as high quality media instead of a
+small inline preview. `ads` switches to an external ad reply card, with
+`showAdAttribution` following its value; add `type: 'preview-link'` to force the
+link preview instead. `ratio` and `icon` are reserved.
 
 ### Fake quotes
 
@@ -36,16 +44,22 @@ await client.sendMessageModifyV2(chat, 'Look', '© My Bot', { title: 'T', url: '
 await client.sendMessageVerify(chat, 'Look', '© My Bot')
 ```
 
+`sendMessageModifyV2` accepts either a real message or a string to use as the fake
+quoted text. `sendMessageVerify` is the plain-text shorthand.
+
 ### AI label
 
 ```js
 await client.sendFromAI(chat, 'Hi! I am an AI.', m)
 ```
 
-Best effort: it sets bot metadata in `messageContextInfo`; WhatsApp only renders the
-label for Business accounts.
+This is best effort: it sets bot metadata in `messageContextInfo`, and WhatsApp
+only renders the label for Business accounts.
 
 ## Media
+
+`sendFile` detects the media type and falls back to a document when the source is
+not an image, video or audio file.
 
 ```js
 // auto-detected (image, video, audio, otherwise document)
@@ -78,6 +92,8 @@ await client.sendAlbumMessage(
 )
 ```
 
+### Stickers
+
 Stickers need FFmpeg for non-webp inputs:
 
 ```js
@@ -89,6 +105,8 @@ await client.sendSticker(chat, './image.webp', m, { premium: true }) // premium 
 ```
 
 `lock` (sticker) has no documented wire representation and is not supported.
+
+### Audio cover art
 
 ```js
 // cover art for an mp3/m4a (ID3 APIC / attached picture)
@@ -127,7 +145,8 @@ await client.copyNForward(chat, m, true) // re-upload media
 
 ## Interactive buttons
 
-Raw buttons in the classic bot style are converted to Baileys native flow buttons:
+Zirconium converts raw buttons in the classic bot style to Baileys native flow
+buttons:
 
 ```js
 const buttons = [
@@ -149,7 +168,9 @@ await client.sendIAMessage(chat, buttons, m, {
 })
 ```
 
-Quick replies and call-to-action buttons cannot be mixed in one message (WhatsApp does not render it). A message holds at most 10 quick replies or 3 CTAs; Zirconium throws `INVALID_BUTTONS` before sending. Send CTAs separately:
+Quick replies and call-to-action buttons cannot be mixed in one message because
+WhatsApp does not render it. A message holds at most 10 quick replies or 3 CTAs;
+Zirconium throws `INVALID_BUTTONS` before sending. Send CTAs separately:
 
 ```js
 const ctas = [
@@ -170,7 +191,8 @@ const ctas = [
 await client.sendIAMessage(chat, ctas, m, { content: 'Call to action' })
 ```
 
-`v2` requests `messageVersion: 2` (best effort: WhatsApp currently renders v1). With `multiple`, the buttons are also collected in a selectable list:
+`v2` requests `messageVersion: 2`. This is best effort, since WhatsApp currently
+renders v1. With `multiple`, the buttons are also collected in a selectable list:
 
 ```js
 await client.sendIAMessage(chat, buttons, m, {
@@ -179,7 +201,7 @@ await client.sendIAMessage(chat, buttons, m, {
 })
 ```
 
-Carousel:
+### Carousel
 
 ```js
 await client.sendCarousel(
@@ -206,7 +228,9 @@ await client.sendCarousel(
 )
 ```
 
-Legacy reply buttons (`buttonsMessage`):
+### Legacy reply buttons
+
+Legacy reply buttons use `buttonsMessage`:
 
 ```js
 await client.replyButton(
@@ -248,7 +272,8 @@ await client.groupStatus(
 )
 ```
 
-The `private` audience is attached to text and media posts; forwarded messages cannot carry it.
+The `private` audience is attached to text and media posts. Forwarded messages
+cannot carry it.
 
 ## Rich ("meta") messages
 
@@ -308,12 +333,13 @@ await client.sendMetaMsg(
 )
 ```
 
-WhatsApp's proto has native slots for text, code, table, inline image and content carousels
-(reels). `muted`, `suggestions`, `sources`, `posts` and `products` are rendered with the
-closest structures (text and inline images) and may look different from other libraries.
+WhatsApp's proto has native slots for text, code, table, inline image and content
+carousels (reels). `muted`, `suggestions`, `sources`, `posts` and `products` are
+rendered with the closest structures (text and inline images) and may look
+different from other libraries.
 
 ## Notes
 
 - Media conversions require FFmpeg in `PATH`; a missing binary raises `NO_FFMPEG`.
-- Most helpers return the sent `WAMessage` (or `undefined` when WhatsApp gives none back);
-  `sendProgress` resolves to `void`.
+- Most helpers return the sent `WAMessage`, or `undefined` when WhatsApp returns
+  none; `sendProgress` resolves to `void`.

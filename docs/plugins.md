@@ -1,8 +1,6 @@
 # Plugins
 
-Plugins are ESM files (`.js` or `.mjs`) anywhere inside `plugsdir` (default `plugins/`,
-subfolders are scanned recursively). Every file is imported dynamically and may export
-`run` as a single plugin object or an array of them.
+Plugins are ESM files (`.js` or `.mjs`) anywhere inside `plugsdir` (default `plugins/`; subfolders are scanned recursively). Each file is imported dynamically and may export `run` as a single plugin object or an array of them.
 
 ```js
 export const run = {
@@ -34,6 +32,8 @@ export const run = {
 | `hidden`      | `boolean`            | Hide from menus                                    |
 | `description` | `string`             | Free-form description                              |
 
+When a handler throws, the error is logged. Unless `error` is `false`, the configured error message (`Config.error`) is sent to the chat.
+
 ## Multiple plugins per file
 
 ```js
@@ -52,8 +52,7 @@ export const run = [
 ]
 ```
 
-Entries without `usage` are non-command plugins. They run on every message that does not
-match a command, in registration order; returning `false` stops the chain.
+Entries without `usage` are non-command plugins. They run on every message that does not match a command, in registration order; returning `false` stops the chain.
 
 ## Plugin context
 
@@ -75,11 +74,9 @@ match a command, in registration order; returning `false` stops the chain.
 
 ## Guards
 
-For command plugins the executor checks, in order: `group`, `private`, `bot`, `owner`,
-`cooldown`, `limit`. A plugin that fails a guard is silently skipped.
+For command plugins, the executor checks `group`, `private`, `bot`, `owner`, `cooldown` and `limit`, in that order. A plugin that fails a guard is skipped silently.
 
-Owner detection compares phone numbers from `Config.owner` with the sender JID (including
-the `participantAlt`/`remoteJidAlt` alternatives used with LIDs).
+Owner detection compares phone numbers from `Config.owner` with the sender JID, including the `participantAlt` and `remoteJidAlt` alternatives used with LIDs.
 
 ## Limits
 
@@ -94,8 +91,7 @@ client.limits = {
 
 ## Hot reload
 
-With `debug: true`, Zirconium watches `plugsdir` and reloads all plugins 300 ms after a
-change. You can also call `client.reload()` manually.
+With `debug: true`, Zirconium watches `plugsdir` and reloads all plugins 300 ms after a change. You can also call `client.reload()` manually.
 
 ## Registry
 

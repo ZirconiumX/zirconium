@@ -197,7 +197,8 @@ client.limits = {
 
 ## 5. Menu and the plugin registry
 
-Before, a menu plugin usually walks the loader's plugin table by hand:
+In the neoxr style, a menu plugin usually walks the loader's plugin table by
+hand:
 
 ```js
 // @neoxr/wb style - pluginTable is whatever global your loader exposes
@@ -215,7 +216,7 @@ exports.run = {
 }
 ```
 
-After, `client.plugins` is a `PluginRegistry`:
+In Zirconium, `client.plugins` is a `PluginRegistry`:
 
 ```js
 // plugins/menu.js - Zirconium

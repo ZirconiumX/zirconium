@@ -1,15 +1,12 @@
 # Release checklist
 
-Maintainers only. Publishing is triggered by a GitHub release: `.github/workflows/publish.yml`
-runs when a release is published, and `prepublishOnly` runs typecheck, lint, tests and the build
-before `npm publish --provenance`. Prereleases are published to the `next` dist-tag; stable
-releases go to `latest`.
+Maintainers only. Publishing is triggered by a GitHub release: `.github/workflows/publish.yml` runs when a release is published, and `prepublishOnly` runs typecheck, lint, tests and the build before `npm publish --provenance`. Prereleases are published to the `next` dist-tag; stable releases go to `latest`.
 
 ## 1. Prepare
 
 - [ ] `main` is green (CI on Node 20/22/24 and the session adapter job) and your checkout is up to date.
 - [ ] Pick the version: patch for fixes, minor for features or breaking changes while on `0.x`.
-- [ ] For `1.0.0`: the M4 validation checklist (`docs/validation.md`) is complete and `docs/compatibility.md` reflects the results.
+- [ ] For `1.0.0`: real-device validation of rendering-dependent features is complete.
 - [ ] Bump `package.json` and the lockfile: `npm version x.y.z --no-git-tag-version`
 - [ ] Add a `CHANGELOG.md` entry for `x.y.z` with the date, breaking changes first, then features and fixes.
 
@@ -27,13 +24,12 @@ releases go to `latest`.
 ## 3. Release
 
 - [ ] Commit `chore: release vx.y.z` and push to `main`.
-- [ ] Create the GitHub release: tag `vx.y.z` on `main`, title `vx.y.z`, notes copied from the changelog.
-- [ ] Publishing the release starts the Publish workflow. Watch it finish before announcing.
+- [ ] Create the GitHub release: tag `vx.y.z` on `main`, title `vx.y.z`, and notes copied from the changelog.
+- [ ] Publishing the release starts the Publish workflow. Wait for it to finish before announcing.
 
 ## 4. Verify the published package
 
-- [ ] Wait for npm propagation (usually a few minutes), then check the dist-tags:
-      `npm view @zirconiumx/zirconium dist-tags` shows `x.y.z` on `latest`.
+- [ ] Wait for npm propagation (usually a few minutes), then check the dist-tags: `npm view @zirconiumx/zirconium dist-tags` shows `x.y.z` on `latest`.
 - [ ] `npm view @zirconiumx/zirconium@x.y.z version` matches, and the npm page shows provenance.
 - [ ] Smoke test the installed package in a clean directory:
 
@@ -50,8 +46,7 @@ Use this for `1.0.0-rc.N` (and any later prerelease):
 
 - [ ] Version is `x.y.z-rc.N` and the changelog entry is marked as a prerelease.
 - [ ] Create the GitHub release with **Set as a pre-release** checked. The workflow then publishes with `--tag next`, so `latest` keeps pointing at the stable line.
-- [ ] After propagation verify both tags:
-      `npm view @zirconiumx/zirconium dist-tags` shows `next: x.y.z-rc.N` and an unchanged `latest`.
+- [ ] After propagation, verify both tags: `npm view @zirconiumx/zirconium dist-tags` shows `next: x.y.z-rc.N` and an unchanged `latest`.
 - [ ] Testers install with `npm install @zirconiumx/zirconium@next`.
 - [ ] At least two weeks without critical findings before promoting to the final release.
 - [ ] The final release repeats the full checklist and moves `latest` to `x.y.z`.

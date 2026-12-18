@@ -1,7 +1,6 @@
 # Events
 
-Zirconium maps raw Baileys events onto semantic events. Every raw event is
-still available through `client.ev` (or `client.sock.ev`).
+Zirconium maps raw Baileys events onto semantic events. Every raw event remains available through `client.ev` (or `client.sock.ev`).
 
 ```js
 client.on('message', (m) => console.log(m.chat, m.body))
@@ -26,6 +25,8 @@ client.on('message', (m) => console.log(m.chat, m.body))
 | `message.delete`  | `MessageDeleteContext`  | Revoked message                                |
 | `message.receipt` | `MessageReceiptContext` | Delivery/read receipt                          |
 | `poll`            | `PollUpdateContext`     | Poll vote update                               |
+
+The `message` event is emitted for `messages.upsert` updates of type `notify`. Status broadcasts are delivered as `stories` instead.
 
 ## Group and call events
 
@@ -82,6 +83,8 @@ interface PollUpdateContext {
    updates: proto.IPollUpdate[]
 }
 ```
+
+These interfaces are exported from the package.
 
 ## Raw Baileys events
 

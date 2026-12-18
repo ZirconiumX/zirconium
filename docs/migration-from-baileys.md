@@ -1,13 +1,13 @@
 # Migrating from plain Baileys
 
-Zirconium is a thin wrapper around Baileys, not a replacement. You keep the same
-`WASocket` underneath, and you can migrate one piece at a time: start with
+Zirconium is a thin wrapper around Baileys, not a replacement. The same
+`WASocket` runs underneath, so you can migrate one piece at a time: start with
 `Client`, keep your existing socket options, and move message handling to
 semantic events and plugins when you are ready.
 
 ## A minimal Baileys app
 
-Before:
+The following bot uses Baileys directly:
 
 ```js
 // bot.js - plain Baileys
@@ -51,7 +51,7 @@ async function start() {
 void start()
 ```
 
-After:
+The same bot with Zirconium:
 
 ```js
 // bot.js - Zirconium
@@ -91,7 +91,7 @@ export const run = {
 }
 ```
 
-With a pairing code instead of a QR:
+To request a pairing code instead of scanning a QR code:
 
 ```js
 const client = new Client({
@@ -120,11 +120,11 @@ client.on('pairing', (code) => console.log('Pairing code:', code))
   Redis, PostgreSQL and MySQL. Credentials are saved on `creds.update`; the local
   store is Baileys multi-file compatible and writes atomically.
 - **Reconnect policy.** Baileys owns reconnection and reuses the same socket and
-  caches across attempts; Zirconium maps the status codes and performs the side
+  caches across attempts. Zirconium maps the status codes and performs the side
   effects: `515` reconnects immediately, `401` clears the session and reports
   `LOGGED_OUT`, `440` / `403` / `411` stop with `CONNECTION_REPLACED` or
-  `CONNECTION_REJECTED`, everything else backs off exponentially (up to 30 s with
-  jitter).
+  `CONNECTION_REJECTED`, and everything else backs off exponentially (up to 30 s
+  with jitter).
 - **Event mapping.** `messages.upsert` (`notify`) becomes `message` (after
   serialization), status broadcasts become `stories`, revokes become
   `message.delete`, receipts `message.receipt`, group participant updates
@@ -150,12 +150,12 @@ client.on('pairing', (code) => console.log('Pairing code:', code))
 - **Baileys bug fixes or protocol changes.** Zirconium forwards Baileys behavior;
   it does not patch it.
 
-All of these are regular Baileys socket options and can be passed as the second
+All of these are standard Baileys socket options and can be passed as the second
 constructor argument.
 
 ## Keeping raw Baileys
 
-The raw socket and event emitter stay available:
+The raw socket and event emitter remain available:
 
 ```js
 // raw events, exactly as in Baileys
@@ -169,12 +169,13 @@ await client.sock.sendMessage(chat, { text: 'sent through Baileys' })
 const metadata = await client.socket.groupMetadata(chat)
 ```
 
-- `client.sock` is the `WASocket` and may be `undefined` before it is created.
+- `client.sock` is the `WASocket`; it may be `undefined` before the socket is
+  created.
 - `client.socket` is a getter that throws a `ZirconiumError` with code
-  `NOT_CONNECTED` when there is no socket.
+  `NOT_CONNECTED` when no socket exists.
 - `client.ev` is `client.sock.ev`.
 
-The second constructor argument is passed to `makeWASocket`:
+The second constructor argument is forwarded to `makeWASocket`:
 
 ```js
 const client = new Client(
@@ -194,37 +195,37 @@ const client = new Client(
 )
 ```
 
-Zirconium fills `auth`, a default `logger` and the WhatsApp Web version when you
-do not pass one. The `online` connection option overrides Baileys'
+Zirconium supplies `auth`, a default `logger`, and the WhatsApp Web version when
+you do not pass them. The `online` connection option overrides Baileys'
 `markOnlineOnConnect`.
 
 ## Migrating in steps
 
 1. **Swap the socket.** Replace `makeWASocket` with `new Client(connectionOptions,
-   socketOptions)`, reusing your existing session folder
-   (`create_session: { type: 'local', session: 'session' }`). Keep your current
-   `sock.ev` listeners, now registered on `client.ev`.
-2. **Move message handling.** Replace your `messages.upsert` parser with
-   `client.on('message', (m) => ...)`; `m.body`, `m.quoted` and `m.download()` are
+   socketOptions)` and reuse your existing session folder
+   (`create_session: { type: 'local', session: 'session' }`). Register your
+   current `sock.ev` listeners on `client.ev`.
+2. **Move message handling.** Replace the `messages.upsert` parser with
+   `client.on('message', (m) => ...)`; `m.body`, `m.quoted`, and `m.download()` are
    ready to use.
-3. **Move commands to plugins.** One file per command with `export const run`,
+3. **Move commands to plugins.** Put one command per file with `export const run`,
    loaded from `plugsdir`.
 4. **Retire the old process.** Run only one process per number and session: a
-   second socket with the same credentials disconnects the first with `440`
+   second socket using the same credentials disconnects the first with `440`
    (`connectionReplaced`). See
    [Socket configuration](./socket-config.md#one-active-socket-per-number).
 
-An existing Baileys `session/` folder can be reused as-is; the local backend is
-multi-file compatible. To move the session into a database, change
+An existing Baileys `session/` folder can be reused as-is because the local
+backend is multi-file compatible. To move the session into a database, change
 `create_session` instead. See [Sessions](./sessions.md).
 
 ## When not to use Zirconium
 
-- **Browser runtimes.** Zirconium targets Node.js >= 20 (it uses `node:fs`,
-  `node:events`, child processes for FFmpeg, and so on). Use Baileys directly in a
-  browser.
+- **Browser runtimes.** Zirconium targets Node.js >= 20 and relies on Node APIs
+  such as `node:fs`, `node:events`, and child processes for FFmpeg. Use Baileys
+  directly in a browser.
 - **Non-Baileys engines.** `engines` must expose `makeWASocket`, `initAuthCreds`,
-  `proto` and `DisconnectReason`. If your engine or protocol is not
+  `proto`, and `DisconnectReason`. If your engine or protocol is not
   Baileys-compatible, use it directly.
 - **Custom protocols.** Zirconium speaks WhatsApp through Baileys; it is not a
   generic transport layer.

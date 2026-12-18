@@ -8,3 +8,6 @@ example/session/
 *.tgz
 .live-*.mjs
 .DS_Store
+
+# Generated API reference (npm run docs:api)
+docs/api/

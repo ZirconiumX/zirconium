@@ -4,7 +4,7 @@
 
 # Zirconium
 
-Lightweight, plugin-first WhatsApp bot library built on top of [Baileys](https://github.com/WhiskeySockets/Baileys).
+A lightweight, plugin-first WhatsApp bot library built on top of [Baileys](https://github.com/WhiskeySockets/Baileys).
 
 [![npm](https://img.shields.io/npm/v/@zirconiumx/zirconium)](https://www.npmjs.com/package/@zirconiumx/zirconium)
 [![CI](https://github.com/ZirconiumX/zirconium/actions/workflows/ci.yml/badge.svg)](https://github.com/ZirconiumX/zirconium/actions/workflows/ci.yml)
@@ -12,19 +12,20 @@ Lightweight, plugin-first WhatsApp bot library built on top of [Baileys](https:/
 [![License](https://img.shields.io/npm/l/@zirconiumx/zirconium)](./LICENSE)
 [![Node](https://img.shields.io/node/v/@zirconiumx/zirconium)](https://nodejs.org)
 
-- ESM-only, TypeScript, Node >= 20
-- Plugin system: one file can hold one or many plugins, with guards (group, private, owner, limit, cooldown)
-- Full messaging helpers: text and link previews, media and albums, stickers (with sound), polls, contacts, forwarding, buttons and carousels, group status, rich ("meta") messages
-- Pluggable session storage: local files, SQLite, MongoDB, Redis, PostgreSQL, MySQL, with key enumeration (`listIds`) for Baileys cleanup
-- Thin wrapper: the raw Baileys socket is always available at `client.sock`
+## Features
+
+- ESM-only TypeScript for Node.js 20 and newer
+- Plugin system where one file can export one or many plugins, with guards for groups, private chats, owners, usage limits and cooldowns
+- Messaging helpers for text and link previews, media and albums, stickers (including animated stickers with sound), polls, contacts, forwarding, buttons, carousels, group status updates and rich ("meta") messages
+- Pluggable session storage: local files, SQLite, MongoDB, Redis, PostgreSQL and MySQL, each with key enumeration (`listIds`) for Baileys cleanup
+- Thin wrapper: the raw Baileys socket is always available as `client.sock`
 
 ## Requirements
 
-- Node.js >= 20 (SQLite sessions need >= 22.5)
+- Node.js 20 or newer (SQLite session storage requires 22.5 or newer)
 - FFmpeg for stickers, voice notes and image conversion (optional otherwise)
-- Git
 
-## Install
+## Installation
 
 ```bash
 npm install @zirconiumx/zirconium baileys
@@ -52,7 +53,7 @@ client.on('ready', () => console.log('Connected'))
 client.on('message', (m) => console.log(m.chat, m.body))
 ```
 
-Write `plugins/hello.js`:
+Create `plugins/hello.js`:
 
 ```js
 export const run = {
@@ -64,7 +65,7 @@ export const run = {
 }
 ```
 
-Send `.hello` to the bot. A complete runnable bot lives in [`example/`](./example).
+Send `.hello` to the bot. A complete runnable bot is available in [`example/`](./example).
 
 ## Client
 
@@ -76,24 +77,22 @@ const client = new Client(connectionOptions, baileysSocketOptions)
 
 | Option                | Default                                 | Description                                                          |
 | --------------------- | --------------------------------------- | -------------------------------------------------------------------- |
-| `custom_id`           | —                                       | Identifier used for bot detection (required)                         |
-| `engines`             | —                                       | Array of Baileys-compatible engines, first valid one wins (required) |
-| `pairing`             | QR                                      | `{ state: true, number, code? }` for a pairing code                  |
+| `custom_id`           | -                                       | Identifier used for bot detection (required)                         |
+| `engines`             | -                                       | Array of Baileys-compatible engines; the first valid one is used (required) |
+| `pairing`             | QR code                                 | `{ state: true, number, code? }` to pair with a code                  |
 | `create_session`      | `{ type: 'local', session: 'session' }` | Session backend                                                      |
 | `plugsdir`            | `plugins`                               | Plugin directory                                                     |
 | `prefixes`            | `Config.prefixes`                       | Command prefixes                                                     |
-| `online`              | Baileys default                         | Marks the bot online on connect                                      |
-| `presence`            | —                                       | Presence behaviour (reserved)                                        |
-| `bypass_disappearing` | `false`                                 | Replies are not disappearing                                         |
-| `stealth`             | —                                       | Best-effort device spoof: `ios`, `android`, `web`, `desktop`         |
-| `bot`                 | —                                       | `(id) => boolean` used to flag bot senders in `m.isBot`              |
+| `online`              | Baileys default                         | Marks the bot as online after connecting                             |
+| `presence`            | -                                       | Presence behaviour (reserved)                                        |
+| `bypass_disappearing` | `false`                                 | Replies are not sent as disappearing messages                        |
+| `stealth`             | -                                       | Best-effort device spoofing: `ios`, `android`, `web` or `desktop`     |
+| `bot`                 | -                                       | `(id) => boolean` used to mark bot senders in `m.isBot`               |
 | `setting`             | `{}`                                    | Free-form bot settings exposed as `client.setting`                   |
-| `debug`               | `false`                                 | Debug logs, plugin cache busting and hot reload                      |
-| `server`, `multiple`  | —                                       | Reserved                                                             |
+| `debug`               | `false`                                 | Debug logs, plugin cache busting and hot reload                       |
+| `server`, `multiple`  | -                                       | Reserved                                                             |
 
-The second argument is passed to `makeWASocket` (`browser`, `version`, `logger`, ...). Zirconium fills `auth`, `logger` and the resolved version for you.
-
-Production socket settings (message store, group cache, retry counters, presence, ignore list and reconnect codes) are covered in [`docs/socket-config.md`](./docs/socket-config.md).
+The second argument is passed to `makeWASocket` (`browser`, `version`, `logger`, and so on). Zirconium provides `auth`, `logger` and the resolved version.
 
 ### Client members
 
@@ -101,22 +100,22 @@ Production socket settings (message store, group cache, retry counters, presence
 | ------------------------------------------- | ------------------------------------------------------ |
 | `client.sock`                               | Raw Baileys `WASocket`                                 |
 | `client.ev`                                 | Raw Baileys event emitter (`client.sock.ev`)           |
-| `client.socket`                             | Getter, throws `NOT_CONNECTED` when there is no socket |
+| `client.socket`                             | Getter that throws `NOT_CONNECTED` when no socket exists |
 | `client.user`                               | Bot contact once connected                             |
 | `client.ready`                              | Connection state                                       |
 | `client.plugins`                            | `PluginRegistry`                                       |
 | `client.setting`                            | Settings passed in the options                         |
 | `client.context`                            | Extra values injected into every plugin context        |
 | `client.limits`                             | Optional `LimitStore` for plugins with `limit`         |
-| `client.connect()` / `close()` / `logout()` | Lifecycle                                              |
+| `client.connect()` / `close()` / `logout()` | Lifecycle methods                                      |
 | `client.loadPlugins()` / `reload()`         | Plugin management                                      |
 
-### Messaging helpers
+## Messaging helpers
 
-All helpers are methods of `Client` and take the chat JID first:
+All helpers are methods of `Client` and take the chat JID as their first argument:
 
 ```js
-// text
+// Text
 await client.reply(chat, 'Hello!', m)
 await client.sendReact(chat, '🔥', m.key)
 await client.sendProgress(chat, 'Done!', m)
@@ -125,7 +124,7 @@ await client.sendMessageModifyV2(chat, 'Look', 'fake quoted text', { title: 'Tit
 await client.sendMessageVerify(chat, 'Look', 'fake quoted text')
 await client.sendFromAI(chat, 'Hi!', m)
 
-// media
+// Media
 await client.sendFile(chat, './image.jpg', 'image.jpg', 'caption', m)
 await client.sendFile(chat, buffer, '', '', m, { document: true })
 await client.sendFile(chat, './audio.mp3', '', '', m, { ptt: true })
@@ -137,23 +136,21 @@ await client.sendAlbumMessage(
 )
 await client.sendSticker(chat, './image.png', m, { packname: 'Pack', author: 'Me' })
 
-// polls, contacts, forwarding
+// Polls, contacts, forwarding
 await client.sendPoll(chat, 'Do you like it?', { options: ['Yes', 'No'] })
 await client.pollResult(chat, { name: 'Demo', votes: [{ name: 'Yes', count: 10 }] })
 await client.sendContact(chat, [{ name: 'Alice', number: '628123' }], m)
 await client.copyNForward(chat, m)
 
-// interactive
+// Interactive messages
 await client.sendIAMessage(chat, buttons, m, { header: '', content: 'Hi!', footer: '' })
 await client.sendCarousel(chat, cards, m, { content: 'Hi!' })
 await client.replyButton(chat, buttons, m, { text: 'Hi', footer: '© Bot' })
 
-// group status and rich messages
+// Group status and rich messages
 await client.groupStatus(groupJid, { text: 'Hi!', background: '#FF0000', color: '#222222' })
 await client.sendMetaMsg(chat, [{ text: 'Hello' }, { table: { headers: ['A'], rows: [['1']] } }], m)
 ```
-
-See [`docs/messages.md`](./docs/messages.md) for every helper with examples.
 
 ## Plugins
 
@@ -173,7 +170,7 @@ export const run = {
 }
 ```
 
-A file can export an array of plugins, and entries without `usage` run as non-command plugins on every message. See [`docs/plugins.md`](./docs/plugins.md).
+A file can export an array of plugins. Entries without `usage` run as non-command plugins on every message.
 
 ## Events
 
@@ -199,47 +196,54 @@ client.on('presence.update', (ctx) => {})
 client.on('lid-mapping', (ctx) => {})
 ```
 
-Every raw Baileys event is still available through `client.sock.ev`. See [`docs/events.md`](./docs/events.md) for payload details.
+Every raw Baileys event remains available through `client.sock.ev`.
 
 ## Message context
 
-`message` handlers and plugins receive a normalized context:
+Message handlers and plugins receive a normalized context:
 
-```js
-{
-   key,
-      id,
-      chat,
-      sender,
-      fromMe,
-      isGroup,
-      isBot,
-      broadcast,
-      pushName,
-      messageTimestamp,
-      message,
-      msg,
-      mtype,
-      text,
-      body,
-      mentionedJid,
-      quoted,
-      isMedia,
-      media,
-      mimetype,
-      fileLength,
-      isAudio,
-      ptt,
-      isSticker,
-      isAnimatedSticker,
-      poll,
-      reply(text, options),
-      react(emoji),
-      download()
+```ts
+interface MessageContext {
+   // Identity
+   key: WAMessageKey
+   id: string
+   chat: string
+   sender: string
+   fromMe: boolean
+   isGroup: boolean
+   isBot: boolean
+   broadcast: boolean
+   pushName: string
+   messageTimestamp: number
+
+   // Content
+   message: WAMessage
+   msg: unknown // unwrapped message content
+   mtype: string
+   text: string // caption or conversation text
+   body: string // full text used for command parsing
+   mentionedJid: string[]
+   quoted: MessageContext | null
+
+   // Media metadata (when relevant)
+   isMedia?: boolean
+   media?: 'image' | 'video' | 'audio' | 'document' | 'sticker'
+   mimetype?: string
+   fileLength?: number
+   isAudio?: boolean
+   ptt?: boolean
+   isSticker?: boolean
+   isAnimatedSticker?: boolean
+   poll?: { name: string; options: string[]; multiselect: boolean }
+
+   // Actions
+   reply(text: string, options?: ReplyOptions): Promise<WAMessage | undefined>
+   react(emoji: string): Promise<void>
+   download(): Promise<Buffer>
 }
 ```
 
-`quoted` is a nested context (one level), `download()` returns a `Buffer` for media messages.
+`quoted` is a nested context one level deep, and `download()` returns a `Buffer` for media messages.
 
 ## Sessions
 
@@ -252,9 +256,9 @@ create_session: { type: 'postgres', session: 'bot', config: 'postgres://user:pas
 create_session: { type: 'mysql', session: 'bot', config: 'mysql://user:pass@localhost/db' }
 ```
 
-Database drivers are optional peer dependencies; install only the ones you use. The local backend is file-compatible with Baileys' multi-file auth state. Every bundled store also implements `listIds(type)`, which Baileys uses to clean up `message-secret` records. See [`docs/sessions.md`](./docs/sessions.md).
+Database drivers are optional peer dependencies; install only the ones you use. The local backend is file-compatible with Baileys' multi-file auth state. Every bundled store implements `listIds(type)`, which Baileys uses to clean up `message-secret` records.
 
-## Config and Utils
+## Configuration and utilities
 
 ```js
 import { Config, Utils } from '@zirconiumx/zirconium'
@@ -275,14 +279,11 @@ npm run build
 node example/index.js   # after configuring example/config.json
 ```
 
-The full design and roadmap are in [`DESIGN.md`](./DESIGN.md) and [`ROADMAP.md`](./ROADMAP.md), and the generated API reference is in [`docs/api/README.md`](./docs/api/README.md).
+The API reference is generated with TypeDoc using `npm run docs:api`.
 
-More documentation:
+## Contributing
 
-- [`docs/migration-from-neoxr.md`](./docs/migration-from-neoxr.md) — coming from `@neoxr/wb`
-- [`docs/migration-from-baileys.md`](./docs/migration-from-baileys.md) — coming from plain Baileys
-- [`docs/compatibility.md`](./docs/compatibility.md) — device compatibility matrix
-- [`docs/socket-config.md`](./docs/socket-config.md) — production socket settings
+Issues and pull requests are welcome.
 
 ## License
 

@@ -13,9 +13,9 @@ cp example/.env.example example/.env   # optional
 node --env-file=example/.env example/index.js
 ```
 
-Edit `example/config.json` first: set `owner`, `pairing.number` (your WhatsApp number,
-country code without `+`) and optionally `pairing.code` (8 alphanumeric characters).
-Set `pairing.state` to `false` to scan a QR code instead.
+Edit `example/config.json` first: set `owner`, `pairing.number` (your WhatsApp
+number, country code without `+`) and optionally `pairing.code` (8 alphanumeric
+characters). Set `pairing.state` to `false` to scan a QR code instead.
 
 Then link the device from WhatsApp: **Linked devices → Link a device**.
 

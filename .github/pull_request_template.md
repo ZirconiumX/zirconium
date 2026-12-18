@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What does this pull request change and why? -->
+<!-- What does this pull request change, and why? -->
 
 ## Related issue
 
