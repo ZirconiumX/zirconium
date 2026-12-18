@@ -276,23 +276,93 @@ export function addStickerMetadata(webp: Buffer, metadata: StickerMetadata): Buf
    return replaceExifChunk(webp, Buffer.concat([header, json]))
 }
 
-function replaceExifChunk(webp: Buffer, exif: Buffer): Buffer {
-   const parts: Buffer[] = [webp.subarray(0, 12)]
+interface WebpChunk {
+   fourcc: string
+   data: Buffer
+}
+
+function readChunks(webp: Buffer): WebpChunk[] {
+   const chunks: WebpChunk[] = []
    let offset = 12
    while (offset + 8 <= webp.length) {
       const fourcc = webp.subarray(offset, offset + 4).toString('ascii')
       const size = webp.readUInt32LE(offset + 4)
       const total = 8 + size + (size % 2)
-      if (fourcc !== 'EXIF')
-         parts.push(webp.subarray(offset, Math.min(offset + total, webp.length)))
+      chunks.push({ fourcc, data: webp.subarray(offset, Math.min(offset + total, webp.length)) })
       offset += total
    }
-   const chunk = Buffer.alloc(8 + exif.length + (exif.length % 2))
-   chunk.write('EXIF', 0, 'ascii')
-   chunk.writeUInt32LE(exif.length, 4)
-   exif.copy(chunk, 8)
-   parts.push(chunk)
-   const result = Buffer.concat(parts)
+   return chunks
+}
+
+function webpDimensions(chunks: WebpChunk[]): { width: number, height: number } {
+   const vp8x = chunks.find(chunk => chunk.fourcc === 'VP8X')
+   if (vp8x) {
+      return {
+         width: 1 + (vp8x.data[12]! | (vp8x.data[13]! << 8) | (vp8x.data[14]! << 16)),
+         height: 1 + (vp8x.data[15]! | (vp8x.data[16]! << 8) | (vp8x.data[17]! << 16))
+      }
+   }
+   const vp8 = chunks.find(chunk => chunk.fourcc === 'VP8 ' && chunk.data.length >= 18)
+   if (vp8) {
+      return {
+         width: vp8.data.readUInt16LE(14) & 0x3fff,
+         height: vp8.data.readUInt16LE(16) & 0x3fff
+      }
+   }
+   const vp8l = chunks.find(chunk => chunk.fourcc === 'VP8L' && chunk.data.length >= 13)
+   if (vp8l) {
+      const bits = vp8l.data.readUInt32LE(9)
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 }
+   }
+   // Metadata-only fixtures may not carry a decodable image header.
+   return { width: 512, height: 512 }
+}
+
+function writeUInt24LE(buffer: Buffer, value: number, offset: number): void {
+   buffer[offset] = value & 0xff
+   buffer[offset + 1] = (value >> 8) & 0xff
+   buffer[offset + 2] = (value >> 16) & 0xff
+}
+
+/**
+ * Replace the EXIF chunk of a webp. WebP only allows metadata in the extended
+ * format, so a VP8X chunk with the EXIF flag is inserted (or updated) first.
+ */
+function replaceExifChunk(webp: Buffer, exif: Buffer): Buffer {
+   const chunks = readChunks(webp).filter(chunk => chunk.fourcc !== 'EXIF')
+   const hasAlpha = chunks.some(chunk => chunk.fourcc === 'ALPH')
+   const hasAnimation = chunks.some(chunk => chunk.fourcc === 'ANIM')
+   const vp8xIndex = chunks.findIndex(chunk => chunk.fourcc === 'VP8X')
+
+   if (vp8xIndex >= 0) {
+      const vp8x = Buffer.from(chunks[vp8xIndex]!.data)
+      vp8x[8] = vp8x[8]! | 0x08 // EXIF flag
+      chunks[vp8xIndex] = { fourcc: 'VP8X', data: vp8x }
+   } else {
+      const { width, height } = webpDimensions(chunks)
+      const payload = Buffer.alloc(10)
+      payload.writeUInt32LE(0x08 | (hasAlpha ? 0x10 : 0) | (hasAnimation ? 0x02 : 0), 0)
+      writeUInt24LE(payload, width - 1, 4)
+      writeUInt24LE(payload, height - 1, 7)
+      const chunk = Buffer.alloc(8 + payload.length)
+      chunk.write('VP8X', 0, 'ascii')
+      chunk.writeUInt32LE(payload.length, 4)
+      payload.copy(chunk, 8)
+      chunks.unshift({ fourcc: 'VP8X', data: chunk })
+   }
+
+   const exifChunk = Buffer.alloc(8 + exif.length + (exif.length % 2))
+   exifChunk.write('EXIF', 0, 'ascii')
+   exifChunk.writeUInt32LE(exif.length, 4)
+   exif.copy(exifChunk, 8)
+   chunks.push({ fourcc: 'EXIF', data: exifChunk })
+
+   const result = Buffer.concat([
+      Buffer.from('RIFF'),
+      Buffer.alloc(4),
+      Buffer.from('WEBP'),
+      ...chunks.map(chunk => chunk.data)
+   ])
    result.writeUInt32LE(result.length - 8, 4)
    return result
 }

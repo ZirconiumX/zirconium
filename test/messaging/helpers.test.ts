@@ -46,15 +46,19 @@ function minimalWebp(payload = Buffer.from('fake')) {
    return riff
 }
 
-function exifChunk(webp: Buffer): Buffer | undefined {
+function chunk(webp: Buffer, fourcc: string): Buffer | undefined {
    let offset = 12
    while (offset + 8 <= webp.length) {
-      const fourcc = webp.subarray(offset, offset + 4).toString('ascii')
+      const id = webp.subarray(offset, offset + 4).toString('ascii')
       const size = webp.readUInt32LE(offset + 4)
-      if (fourcc === 'EXIF') return webp.subarray(offset + 8, offset + 8 + size)
+      if (id === fourcc) return webp.subarray(offset + 8, offset + 8 + size)
       offset += 8 + size + (size % 2)
    }
    return undefined
+}
+
+function exifChunk(webp: Buffer): Buffer | undefined {
+   return chunk(webp, 'EXIF')
 }
 
 describe('text helpers', () => {
@@ -144,6 +148,9 @@ describe('sticker metadata', () => {
       })
       expect(output.subarray(0, 4).toString()).toBe('RIFF')
       expect(output.readUInt32LE(4)).toBe(output.length - 8)
+      const vp8x = chunk(output, 'VP8X')
+      expect(vp8x).toBeDefined()
+      expect(vp8x![0]! & 0x08).toBe(0x08) // EXIF flag
       const exif = exifChunk(output)
       expect(exif).toBeDefined()
       const count = exif!.readUInt32LE(14)
