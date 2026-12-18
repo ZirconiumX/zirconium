@@ -105,6 +105,182 @@ const client = new Client({
 client.on('pairing', (code) => console.log('Pairing code:', code))
 ```
 
+## Before and after by concern
+
+You do not have to migrate everything at once. Each concern below is independent:
+the raw socket stays available while you move the rest.
+
+### Session
+
+Before, you create the auth state and persist credentials yourself:
+
+```js
+// Baileys
+const { state, saveCreds } = await useMultiFileAuthState('session')
+const sock = makeWASocket({ auth: state })
+sock.ev.on('creds.update', saveCreds)
+```
+
+After, `create_session` names the backend and Zirconium wires `creds.update`:
+
+```js
+// Zirconium
+const client = new Client({
+   custom_id: 'my-bot',
+   engines: [baileys],
+   create_session: { type: 'local', session: 'session' },
+   debug: false
+})
+```
+
+The local backend reads and writes the same files as `useMultiFileAuthState`, so
+an existing `session/` folder keeps working. Change `type` and `config` to move
+the session into SQLite, MongoDB, Redis, PostgreSQL or MySQL. See
+[Sessions](./sessions.md).
+
+### Events
+
+Before, you filter raw Baileys events and unwrap the message yourself:
+
+```js
+// Baileys
+sock.ev.on('connection.update', ({ connection, qr }) => {
+   if (qr) console.log('QR:', qr)
+   if (connection === 'open') console.log('connected')
+})
+
+sock.ev.on('messages.upsert', ({ messages, type }) => {
+   if (type !== 'notify') return
+   for (const msg of messages) {
+      if (!msg.message || msg.key.fromMe) continue
+      const text = msg.message.conversation ?? msg.message.extendedTextMessage?.text ?? ''
+      console.log(msg.key.remoteJid, text)
+   }
+})
+```
+
+After, the same information arrives as semantic events with a normalized
+context:
+
+```js
+// Zirconium
+client.on('qr', (qr) => console.log('QR:', qr))
+client.on('ready', () => console.log('connected'))
+
+client.on('message', (m) => {
+   if (m.fromMe) return
+   console.log(m.chat, m.body)
+})
+
+client.on('group.add', ({ chat, participants }) => {
+   console.log(`${participants.length} joined ${chat}`)
+})
+```
+
+`m.body` is ready for parsing, `m.quoted` is the quoted context and
+`m.download()` returns media as a `Buffer`. Every raw event is still available on
+`client.ev`. See [Events](./events.md).
+
+### Commands
+
+Before, you parse prefixes and arguments in the message handler:
+
+```js
+// Baileys
+const text = msg.message?.conversation ?? msg.message?.extendedTextMessage?.text ?? ''
+if (text.startsWith('.')) {
+   const [command, ...args] = text.slice(1).trim().split(/\s+/)
+   if (command === 'ping') {
+      await sock.sendMessage(chat, { text: 'Pong!' }, { quoted: msg })
+   }
+   if (command === 'echo') {
+      await sock.sendMessage(chat, { text: args.join(' ') }, { quoted: msg })
+   }
+}
+```
+
+After, each command is a plugin file and the executor parses the prefix,
+command, `args` and `text` for you:
+
+```js
+// plugins/ping.js
+export const run = {
+   usage: ['ping'],
+   category: 'example',
+   async: async (m, { client }) => {
+      await client.reply(m.chat, 'Pong!', m)
+   }
+}
+```
+
+```js
+// plugins/echo.js
+export const run = {
+   usage: ['echo'],
+   category: 'example',
+   async: async (m, { client, text }) => {
+      await client.reply(m.chat, text || 'Nothing to echo.', m)
+   }
+}
+```
+
+Prefixes come from `prefixes` in the client options or `Config.prefixes`. Guards
+replace the `if` checks you would otherwise write: `group`, `private`, `owner`,
+`bot`, `cooldown` and `limit`. See [Plugins](./plugins.md).
+
+### Helpers
+
+Before, you build the proto content for every send:
+
+```js
+// Baileys
+await sock.sendMessage(chat, { text: 'Pong!' }, { quoted: msg })
+await sock.sendMessage(chat, { image: { url: './photo.jpg' }, caption: 'Hello' }, { quoted: msg })
+await sock.sendMessage(chat, { react: { text: '🔥', key: msg.key } })
+```
+
+After, the helpers take the chat and the optional context:
+
+```js
+// Zirconium
+await client.reply(chat, 'Pong!', m)
+await client.sendFile(chat, './photo.jpg', 'photo.jpg', 'Hello', m)
+await client.sendReact(chat, '🔥', m.key)
+
+// inside a plugin or message handler
+await m.reply('Short form')
+await m.react('🔥')
+const buffer = await m.download()
+```
+
+`sendFile` detects the media type, and there are helpers for stickers, albums,
+polls, contacts, forwarding, buttons, carousels, group status and rich messages.
+See [Messaging helpers](./messages.md).
+
+### Raw socket
+
+Before, everything goes through `sock`:
+
+```js
+// Baileys
+sock.ev.on('groups.update', console.log)
+await sock.sendMessage(chat, { text: 'Sent through Baileys' })
+const metadata = await sock.groupMetadata(chat)
+```
+
+After, the same calls stay available next to the wrapper:
+
+```js
+// Zirconium
+client.ev.on('groups.update', console.log)
+await client.sock.sendMessage(chat, { text: 'Sent through Baileys' })
+const metadata = await client.socket.groupMetadata(chat)
+```
+
+`client.sock` is the `WASocket` and may be `undefined` before it exists.
+`client.socket` is a getter that throws `NOT_CONNECTED` instead, and `client.ev`
+is `client.sock.ev`. See [Keeping raw Baileys](#keeping-raw-baileys).
+
 ## What Zirconium handles for you
 
 | Concern           | Plain Baileys                                       | Zirconium                                                                           |
@@ -199,21 +375,40 @@ Zirconium supplies `auth`, a default `logger`, and the WhatsApp Web version when
 you do not pass them. The `online` connection option overrides Baileys'
 `markOnlineOnConnect`.
 
-## Migrating in steps
+## Migration checklist
 
-1. **Swap the socket.** Replace `makeWASocket` with `new Client(connectionOptions,
-   socketOptions)` and reuse your existing session folder
-   (`create_session: { type: 'local', session: 'session' }`). Register your
-   current `sock.ev` listeners on `client.ev`.
-2. **Move message handling.** Replace the `messages.upsert` parser with
-   `client.on('message', (m) => ...)`; `m.body`, `m.quoted`, and `m.download()` are
-   ready to use.
-3. **Move commands to plugins.** Put one command per file with `export const run`,
-   loaded from `plugsdir`.
-4. **Retire the old process.** Run only one process per number and session: a
-   second socket using the same credentials disconnects the first with `440`
-   (`connectionReplaced`). See
-   [Socket configuration](./socket-config.md#one-active-socket-per-number).
+Work through this in order. Each item can ship on its own.
+
+- [ ] **Install.** `npm install @zirconiumx/zirconium baileys` on Node.js 20 or
+      newer.
+- [ ] **Swap the socket.** Replace `makeWASocket` with
+      `new Client(connectionOptions, socketOptions)`.
+- [ ] **Reuse the session.** Point `create_session` at the existing `session/`
+      folder or at your database, and remove your own `useMultiFileAuthState`
+      and `creds.update` handler.
+- [ ] **Move raw listeners.** Register anything you still need from `sock.ev` on
+      `client.ev`.
+- [ ] **Move connection handling.** Replace your reconnect code with the `qr`,
+      `pairing`, `ready` and `error` events. Check the status-code policy in
+      [Socket configuration](./socket-config.md#connection-status-codes).
+- [ ] **Move message handling.** Replace the `messages.upsert` parser with
+      `client.on('message', (m) => ...)`; `m.body`, `m.quoted`, and `m.download()`
+      are ready to use.
+- [ ] **Move commands to plugins.** Put one command per file with
+      `export const run`, loaded from `plugsdir`.
+- [ ] **Replace guards.** Use `group`, `private`, `owner`, `cooldown` and `limit`
+      instead of hand-written checks.
+- [ ] **Replace sends with helpers** where they save proto work
+      (`client.reply`, `sendFile`, `sendSticker`, ...).
+- [ ] **Carry over socket options.** Pass `getMessage`, `cachedGroupMetadata`,
+      `msgRetryCounterCache` and your ignore list as the second argument. See
+      [Socket configuration](./socket-config.md).
+- [ ] **Retire the old process.** Run only one process per number and session: a
+      second socket using the same credentials disconnects the first with `440`
+      (`connectionReplaced`). See
+      [Socket configuration](./socket-config.md#one-active-socket-per-number).
+- [ ] **Test pairing, a command, a group event and a reconnect** before deleting
+      the old bot.
 
 An existing Baileys `session/` folder can be reused as-is because the local
 backend is multi-file compatible. To move the session into a database, change

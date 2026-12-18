@@ -67,6 +67,24 @@ export const run = {
 
 Send `.hello` to the bot. A complete runnable bot is available in [`example/`](./example).
 
+## Documentation
+
+| Guide                                                      | What it covers                                   |
+| ---------------------------------------------------------- | ------------------------------------------------ |
+| [Documentation index](./docs/index.md)                     | Entry point for the full documentation set       |
+| [Getting started](./docs/getting-started.md)               | Install the package and run your first bot       |
+| [Client](./docs/client.md)                                 | Connection options, client members and lifecycle |
+| [Configuration](./docs/configuration.md)                   | Global config, client settings and utilities     |
+| [Plugins](./docs/plugins.md)                               | Plugin fields, context, guards and the registry  |
+| [Messages](./docs/messages.md)                             | Message context and every messaging helper       |
+| [Events](./docs/events.md)                                 | Semantic events and raw Baileys events           |
+| [Sessions](./docs/sessions.md)                             | Session backends and lifecycle                   |
+| [Socket configuration](./docs/socket-config.md)            | Baileys socket options that matter in production |
+| [Deployment](./docs/deployment.md)                         | Running and operating a bot                      |
+| [Troubleshooting](./docs/troubleshooting.md)               | Common failures and how to resolve them          |
+| [FAQ](./docs/faq.md)                                       | Frequently asked questions                       |
+| [Migration from Baileys](./docs/migration-from-baileys.md) | Move an existing Baileys bot to Zirconium        |
+
 ## Client
 
 ```js

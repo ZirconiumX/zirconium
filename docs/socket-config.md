@@ -5,6 +5,10 @@
 Web version when you do not pass one. The options below are the ones that matter
 in production. The same object also works with `makeWASocket` directly.
 
+Connection options such as `create_session`, `pairing` and `online` are covered
+in [Client](./client.md). For running a bot in production, see
+[Deployment](./deployment.md).
+
 ## Message store: `getMessage`
 
 Baileys calls `getMessage(key)` when it needs a message that is no longer in
@@ -126,7 +130,8 @@ const client = new Client({ ...options, online: false })
 ```
 
 Zirconium's `online` connection option overrides `markOnlineOnConnect`. With
-`online: true`, Zirconium also sends an `available` presence once connected.
+`online: true`, Zirconium also sends an `available` presence once connected. See
+[Client](./client.md) for the connection options.
 
 ## Ignore list: `shouldIgnoreJid`
 
@@ -180,6 +185,9 @@ Zirconium already implements this in `Connection`:
 - Everything else, including unknown codes, reconnects with exponential backoff
   (1s doubling up to 30s).
 
+`client.close()` keeps the session and `client.logout()` clears it; both are
+described in [Client](./client.md).
+
 When you listen on the raw socket yourself, apply the same rules:
 
 ```js
@@ -215,6 +223,9 @@ reconnecting, they keep kicking each other.
 - Use a different number (and session directory) for every bot instance.
 - If you see 440 in a loop, look for a stray process first.
 
+Process managers and multi-instance setups are covered in
+[Deployment](./deployment.md).
+
 ## Pin the version
 
 The `version` option is the WhatsApp Web version sent during the handshake. When
@@ -240,7 +251,7 @@ const sock = makeWASocket({ auth, version: [2, 3000, 1058448691] })
 Do not call `fetchLatestWaWebVersion()` on every connect either; if you want to
 refresh the version, do it rarely and cache the result. Pin the `baileys` package
 version too (exact range plus lockfile) so the version you tested is the version
-you deploy.
+you deploy. See [Deployment](./deployment.md) for a reproducible install.
 
 ## Putting it together
 
@@ -279,3 +290,7 @@ const warmGroup = async ({ chat }) =>
 client.on('group.add', warmGroup)
 client.on('group.remove', warmGroup)
 ```
+
+The connection options used here (`custom_id`, `engines`, `create_session`,
+`debug`) are documented in [Client](./client.md). For process management,
+restarts and updates, see [Deployment](./deployment.md).
