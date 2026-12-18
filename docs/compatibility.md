@@ -21,34 +21,34 @@ three columns are therefore identical, and none of them is marked `verified`.
 
 ## Matrix
 
-| Feature                         | Send           | WhatsApp Web   | Android        | iOS            | Notes                                                                     |
-| ------------------------------- | -------------- | -------------- | -------------- | -------------- | ------------------------------------------------------------------------- |
-| Text                            | `verified`     | `unverified`   | `unverified`   | `unverified`   | `reply` with mentions; custom link previews via `sendMessageModify`.      |
-| Media (image / video)           | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Auto-detected; captions, view once and custom thumbnails.                 |
-| Document                        | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Forced with `{ document: true }`; captions supported.                     |
-| Voice note                      | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Converted to OGG/Opus with FFmpeg (`ptt`).                                |
-| Sticker                         | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Static and animated; non-WebP inputs need FFmpeg.                         |
-| Sticker sound                   | `unverified`   | `unverified`   | `unverified`   | `unverified`   | OGG track, max 1 MB / 30 s.                                               |
-| Sticker meta / premium          | `experimental` | `experimental` | `experimental` | `experimental` | Proto flags only; still needs real-device validation.                     |
-| Album                           | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Parent message plus `MEDIA_ALBUM` associations.                           |
-| PTV (video note)                | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Max 10 seconds.                                                           |
-| APIC (audio cover)              | `unverified`   | `unverified`   | `unverified`   | `unverified`   | ID3 APIC for mp3; attached picture for m4a/mp4.                           |
-| Poll (text)                     | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Single or multiple choice.                                                |
-| Poll (image options)            | `experimental` | `experimental` | `experimental` | `experimental` | Option images; still needs real-device validation.                        |
-| Contacts                        | `unverified`   | `unverified`   | `unverified`   | `unverified`   | vCard(s), optional organization info.                                     |
-| Forward                         | `unverified`   | `unverified`   | `unverified`   | `unverified`   | `copyNForward`, with optional media re-upload.                            |
-| Buttons                         | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Native flow; at most 10 quick replies or 3 CTAs.                          |
-| List                            | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Selectable list via `multiple`.                                           |
-| Carousel                        | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Cards require a media header.                                             |
-| Quick reply / CTA               | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Cannot be mixed in one message.                                           |
-| Interactive message v2          | `experimental` | `experimental` | `experimental` | `experimental` | `messageVersion: 2`; clients currently render v1.                         |
-| Group status (text)             | `experimental` | `experimental` | `experimental` | `experimental` | Colors and font; group status colors still need device validation.        |
-| Group status (media)            | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Image or video status post.                                               |
-| Group status (private audience) | `experimental` | `experimental` | `experimental` | `experimental` | Close friends audience; forwarded messages cannot carry it.               |
-| Rich ("meta") messages          | `experimental` | `experimental` | `experimental` | `experimental` | Sections without a native proto slot fall back to text and inline images. |
-| Ads (external ad reply)         | `experimental` | `experimental` | `experimental` | `experimental` | `sendMessageModify` with `ads`.                                           |
-| AI label                        | `experimental` | `experimental` | `experimental` | `experimental` | `sendFromAI`; WhatsApp may only show the label for Business accounts.     |
-| Pairing / QR                    | `verified`     | `unverified`   | `unverified`   | `unverified`   | Pairing was validated against a real account (see `ROADMAP.md`).          |
+| Feature                         | Send           | WhatsApp Web   | Android        | iOS            | Notes                                                                                                                    |
+| ------------------------------- | -------------- | -------------- | -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Text                            | `verified`     | `unverified`   | `unverified`   | `unverified`   | `reply` with mentions; custom link previews via `sendMessageModify`.                                                     |
+| Media (image / video)           | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Auto-detected; captions, view once and custom thumbnails.                                                                |
+| Document                        | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Forced with `{ document: true }`; captions supported.                                                                    |
+| Voice note                      | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Converted to OGG/Opus with FFmpeg (`ptt`).                                                                               |
+| Sticker                         | `verified`     | `unverified`   | `unverified`   | `unverified`   | Static and animated; non-WebP inputs need FFmpeg. Sent and rendered on 2026-12-18 after the VP8X metadata fix.           |
+| Sticker sound                   | `unverified`   | `unverified`   | `unverified`   | `unverified`   | OGG track, max 1 MB / 30 s.                                                                                              |
+| Sticker meta / premium          | `experimental` | `experimental` | `experimental` | `experimental` | Proto flags only; still needs real-device validation.                                                                    |
+| Album                           | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Parent message plus `MEDIA_ALBUM` associations.                                                                          |
+| PTV (video note)                | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Max 10 seconds.                                                                                                          |
+| APIC (audio cover)              | `unverified`   | `unverified`   | `unverified`   | `unverified`   | ID3 APIC for mp3; attached picture for m4a/mp4.                                                                          |
+| Poll (text)                     | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Single or multiple choice.                                                                                               |
+| Poll (image options)            | `experimental` | `experimental` | `experimental` | `experimental` | Option images; still needs real-device validation.                                                                       |
+| Contacts                        | `unverified`   | `unverified`   | `unverified`   | `unverified`   | vCard(s), optional organization info.                                                                                    |
+| Forward                         | `unverified`   | `unverified`   | `unverified`   | `unverified`   | `copyNForward`, with optional media re-upload.                                                                           |
+| Buttons                         | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Native flow; at most 10 quick replies or 3 CTAs.                                                                         |
+| List                            | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Selectable list via `multiple`.                                                                                          |
+| Carousel                        | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Cards require a media header.                                                                                            |
+| Quick reply / CTA               | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Cannot be mixed in one message.                                                                                          |
+| Interactive message v2          | `experimental` | `experimental` | `experimental` | `experimental` | `messageVersion: 2`; clients currently render v1.                                                                        |
+| Group status (text)             | `experimental` | `experimental` | `experimental` | `experimental` | Colors and font; group status colors still need device validation.                                                       |
+| Group status (media)            | `unverified`   | `unverified`   | `unverified`   | `unverified`   | Image or video status post.                                                                                              |
+| Group status (private audience) | `experimental` | `experimental` | `experimental` | `experimental` | Close friends audience; forwarded messages cannot carry it.                                                              |
+| Rich ("meta") messages          | `verified`     | `unverified`   | `unverified`   | `unverified`   | Sections without a native proto slot fall back to text and inline images. Rendered on the tester's client on 2026-12-18. |
+| Ads (external ad reply)         | `experimental` | `experimental` | `experimental` | `experimental` | `sendMessageModify` with `ads`.                                                                                          |
+| AI label                        | `experimental` | `experimental` | `experimental` | `experimental` | `sendFromAI`; WhatsApp may only show the label for Business accounts.                                                    |
+| Pairing / QR                    | `verified`     | `unverified`   | `unverified`   | `unverified`   | Pairing was validated against a real account (see `ROADMAP.md`).                                                         |
 
 ## Not supported
 
