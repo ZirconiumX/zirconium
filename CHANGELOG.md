@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1
+
+- Fixed sticker metadata: the EXIF chunk is now written into a spec-valid extended WebP (`VP8X` with the EXIF flag), verified with `webpmux`/`webpinfo`
+- Fixed rich ("meta") messages to use the forwarded AI bot wrapper (`botForwardedMessage`, `unifiedResponse` layouts and `messageContextInfo`), which WhatsApp clients render
+- Recorded the M4 live results in the compatibility matrix
+
 ## 0.9.0
 
 - Generated API reference with TypeDoc under `docs/api/`
