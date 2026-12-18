@@ -76,3 +76,10 @@ instead of being silently ignored.
   account or a recent WhatsApp client.
 - **Helping.** If you test a feature on a device, open an issue with the result, the client version
   and what you saw. The matrix will be updated from those reports.
+
+## Recorded live tests
+
+| Date       | Environment                          | Result                                                                                                                                                                       |
+| ---------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-17 | Node 24, Baileys 7.2.3, real account | Pairing and connection lifecycle; 14 text/interactive message types; image and document files; carousel. Every send call was acknowledged by the server.                     |
+| 2026-12-18 | same                                 | Rich ("meta") message rendered after switching to the `botForwardedMessage` wrapper; sticker rendered after fixing the WebP `VP8X` metadata chunk (verified with `webpmux`). |

@@ -6,4 +6,5 @@ example/session/
 .env
 *.log
 *.tgz
+.live-*.mjs
 .DS_Store
