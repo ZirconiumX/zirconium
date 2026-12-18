@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import type { proto, WAMessage, WASocket } from 'baileys'
 import { proto as waProto } from 'baileys'
-import { quotedOf, type QuotedLike } from './quote.js'
+import { type QuotedLike, quotedOf } from './quote.js'
 import { relayContent } from './relay.js'
 
 export interface MetaReel {
@@ -35,11 +35,11 @@ export interface MetaProduct {
 
 export type MetaSection =
    | { text: string }
-   | { code: { language?: string, code: string } }
-   | { table: { title?: string, headers: string[], rows: string[][] } }
+   | { code: { language?: string; code: string } }
+   | { table: { title?: string; headers: string[]; rows: string[][] } }
    | { muted: string }
    | { suggestions: string[] }
-   | { sources: { icon?: string, title: string, url: string }[] }
+   | { sources: { icon?: string; title: string; url: string }[] }
    | { reels: MetaReel[] }
    | { posts: MetaPost[] }
    | { products: MetaProduct | MetaProduct[] }
@@ -94,13 +94,17 @@ function toSection(section: MetaSection): SectionOutput {
    if ('text' in section) {
       return {
          submessages: [text(section.text)],
-         layouts: [layout('Single', { text: section.text, __typename: 'GenAIMarkdownTextUXPrimitive' })]
+         layouts: [
+            layout('Single', { text: section.text, __typename: 'GenAIMarkdownTextUXPrimitive' })
+         ]
       }
    }
    if ('muted' in section) {
       return {
          submessages: [text(section.muted)],
-         layouts: [layout('Single', { text: section.muted, __typename: 'GenAIMetadataTextPrimitive' })]
+         layouts: [
+            layout('Single', { text: section.muted, __typename: 'GenAIMetadataTextPrimitive' })
+         ]
       }
    }
    if ('suggestions' in section) {
@@ -109,7 +113,7 @@ function toSection(section: MetaSection): SectionOutput {
          layouts: [
             layout(
                'HScroll',
-               section.suggestions.map(suggestion => ({
+               section.suggestions.map((suggestion) => ({
                   prompt_text: suggestion,
                   prompt_type: 'SUGGESTED_PROMPT',
                   __typename: 'GenAIFollowUpSuggestionPillPrimitive'
@@ -120,10 +124,12 @@ function toSection(section: MetaSection): SectionOutput {
    }
    if ('sources' in section) {
       return {
-         submessages: [text(section.sources.map(source => `${source.title}: ${source.url}`).join('\n'))],
+         submessages: [
+            text(section.sources.map((source) => `${source.title}: ${source.url}`).join('\n'))
+         ],
          layouts: [
             layout('Single', {
-               sources: section.sources.map(source => ({
+               sources: section.sources.map((source) => ({
                   source_type: 'THIRD_PARTY',
                   source_display_name: source.title,
                   source_subtitle: 'AI',
@@ -176,7 +182,7 @@ function toSection(section: MetaSection): SectionOutput {
                   title: section.table.title,
                   rows: [
                      { items: section.table.headers, isHeading: true },
-                     ...section.table.rows.map(items => ({ items }))
+                     ...section.table.rows.map((items) => ({ items }))
                   ]
                }
             }
@@ -185,7 +191,7 @@ function toSection(section: MetaSection): SectionOutput {
             layout('Single', {
                rows: [
                   { is_header: true, cells: section.table.headers },
-                  ...section.table.rows.map(cells => ({ is_header: false, cells }))
+                  ...section.table.rows.map((cells) => ({ is_header: false, cells }))
                ],
                __typename: 'GenATableUXPrimitive'
             })
@@ -199,7 +205,7 @@ function toSection(section: MetaSection): SectionOutput {
                messageType: waProto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_CONTENT_ITEMS,
                contentItemsMetadata: {
                   contentType: waProto.AIRichResponseContentItemsMetadata.ContentType.CAROUSEL,
-                  itemsMetadata: section.reels.map(reel => ({
+                  itemsMetadata: section.reels.map((reel) => ({
                      reelItem: {
                         title: reel.creator,
                         profileIconUrl: reel.avatar,
@@ -213,7 +219,7 @@ function toSection(section: MetaSection): SectionOutput {
          layouts: [
             layout(
                'HScroll',
-               section.reels.map(reel => ({
+               section.reels.map((reel) => ({
                   reels_url: reel.url ?? '',
                   thumbnail_url: reel.thumbnail,
                   creator: reel.creator ?? '',
@@ -232,7 +238,7 @@ function toSection(section: MetaSection): SectionOutput {
    }
    if ('posts' in section) {
       return {
-         submessages: section.posts.map(post =>
+         submessages: section.posts.map((post) =>
             image(
                post.url,
                post.thumbnail,
@@ -243,7 +249,7 @@ function toSection(section: MetaSection): SectionOutput {
          layouts: [
             layout(
                'HScroll',
-               section.posts.map(post => ({
+               section.posts.map((post) => ({
                   title: '',
                   subtitle: '',
                   username: post.username ?? '',
@@ -270,7 +276,7 @@ function toSection(section: MetaSection): SectionOutput {
    }
    const products = Array.isArray(section.products) ? section.products : [section.products]
    return {
-      submessages: products.flatMap(product => [
+      submessages: products.flatMap((product) => [
          ...(product.image ? [image(product.url, product.image, product.title, product.url)] : []),
          text(
             [
@@ -285,7 +291,7 @@ function toSection(section: MetaSection): SectionOutput {
       layouts: [
          layout(
             products.length > 1 ? 'HScroll' : 'Single',
-            products.map(product => ({
+            products.map((product) => ({
                title: product.title,
                brand: product.brand ?? '',
                price: product.price ?? '',
@@ -315,9 +321,7 @@ export function sendMetaMsg(
    const layouts: Layout[] = []
    if (options.title) {
       submessages.push(text(options.title))
-      layouts.push(
-         layout('Single', { text: `# ${options.title}`, __typename: 'FOATextPrimitive' })
-      )
+      layouts.push(layout('Single', { text: `# ${options.title}`, __typename: 'FOATextPrimitive' }))
    }
    for (const section of sections) {
       const output = toSection(section)

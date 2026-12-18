@@ -294,22 +294,22 @@ function readChunks(webp: Buffer): WebpChunk[] {
    return chunks
 }
 
-function webpDimensions(chunks: WebpChunk[]): { width: number, height: number } {
-   const vp8x = chunks.find(chunk => chunk.fourcc === 'VP8X')
+function webpDimensions(chunks: WebpChunk[]): { width: number; height: number } {
+   const vp8x = chunks.find((chunk) => chunk.fourcc === 'VP8X')
    if (vp8x) {
       return {
          width: 1 + (vp8x.data[12]! | (vp8x.data[13]! << 8) | (vp8x.data[14]! << 16)),
          height: 1 + (vp8x.data[15]! | (vp8x.data[16]! << 8) | (vp8x.data[17]! << 16))
       }
    }
-   const vp8 = chunks.find(chunk => chunk.fourcc === 'VP8 ' && chunk.data.length >= 18)
+   const vp8 = chunks.find((chunk) => chunk.fourcc === 'VP8 ' && chunk.data.length >= 18)
    if (vp8) {
       return {
          width: vp8.data.readUInt16LE(14) & 0x3fff,
          height: vp8.data.readUInt16LE(16) & 0x3fff
       }
    }
-   const vp8l = chunks.find(chunk => chunk.fourcc === 'VP8L' && chunk.data.length >= 13)
+   const vp8l = chunks.find((chunk) => chunk.fourcc === 'VP8L' && chunk.data.length >= 13)
    if (vp8l) {
       const bits = vp8l.data.readUInt32LE(9)
       return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 }
@@ -329,10 +329,10 @@ function writeUInt24LE(buffer: Buffer, value: number, offset: number): void {
  * format, so a VP8X chunk with the EXIF flag is inserted (or updated) first.
  */
 function replaceExifChunk(webp: Buffer, exif: Buffer): Buffer {
-   const chunks = readChunks(webp).filter(chunk => chunk.fourcc !== 'EXIF')
-   const hasAlpha = chunks.some(chunk => chunk.fourcc === 'ALPH')
-   const hasAnimation = chunks.some(chunk => chunk.fourcc === 'ANIM')
-   const vp8xIndex = chunks.findIndex(chunk => chunk.fourcc === 'VP8X')
+   const chunks = readChunks(webp).filter((chunk) => chunk.fourcc !== 'EXIF')
+   const hasAlpha = chunks.some((chunk) => chunk.fourcc === 'ALPH')
+   const hasAnimation = chunks.some((chunk) => chunk.fourcc === 'ANIM')
+   const vp8xIndex = chunks.findIndex((chunk) => chunk.fourcc === 'VP8X')
 
    if (vp8xIndex >= 0) {
       const vp8x = Buffer.from(chunks[vp8xIndex]!.data)
@@ -361,7 +361,7 @@ function replaceExifChunk(webp: Buffer, exif: Buffer): Buffer {
       Buffer.from('RIFF'),
       Buffer.alloc(4),
       Buffer.from('WEBP'),
-      ...chunks.map(chunk => chunk.data)
+      ...chunks.map((chunk) => chunk.data)
    ])
    result.writeUInt32LE(result.length - 8, 4)
    return result

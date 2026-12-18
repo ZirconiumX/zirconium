@@ -60,9 +60,7 @@ describe('sendMetaMsg sections', () => {
                sub.messageType === proto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_TEXT
          )
       ).toBe(true)
-      const unified = JSON.parse(
-         Buffer.from(richResponse.unifiedResponse.data).toString('utf-8')
-      )
+      const unified = JSON.parse(Buffer.from(richResponse.unifiedResponse.data).toString('utf-8'))
       expect(unified.response_id).toBeTruthy()
       expect(unified.sections).toHaveLength(4)
       expect(message.messageContextInfo.botMetadata.messageDisclaimerText).toBe('Header')
