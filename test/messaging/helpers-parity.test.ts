@@ -249,7 +249,7 @@ describe('meta messages', () => {
          quoted,
          { title: 'Title' }
       )
-      const rich = relayed[0]!.message.richResponseMessage
+      const rich = relayed[0]!.message.botForwardedMessage.message.richResponseMessage
       expect(rich.messageType).toBe(proto.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD)
       const types = rich.submessages.map((sub: any) => sub.messageType)
       expect(types).toContain(proto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_TEXT)

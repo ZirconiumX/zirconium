@@ -17,8 +17,12 @@ function fakeSocket() {
    return { sock: sock as unknown as WASocket, relayed }
 }
 
+function rich(relayed: { message: any }[]): any {
+   return relayed[0]!.message.botForwardedMessage.message.richResponseMessage
+}
+
 function submessages(relayed: { message: any }[]): any[] {
-   return relayed[0]!.message.richResponseMessage.submessages
+   return rich(relayed).submessages
 }
 
 describe('sendMetaMsg sections', () => {
@@ -41,26 +45,37 @@ describe('sendMetaMsg sections', () => {
          { title: 'Header', mentions: ['628999@s.whatsapp.net'] }
       )
 
-      const rich = relayed[0]!.message.richResponseMessage
-      expect(rich.contextInfo).toEqual({ mentionedJid: ['628999@s.whatsapp.net'] })
-      expect(rich.submessages.map((sub: any) => sub.messageText)).toEqual([
+      const message = relayed[0]!.message
+      const richResponse = rich(relayed)
+      expect(richResponse.contextInfo.mentionedJid).toEqual(['628999@s.whatsapp.net'])
+      expect(richResponse.submessages.map((sub: any) => sub.messageText)).toEqual([
          'Header',
          'quiet text',
          'One · Two',
          'Docs: https://docs.example\nAPI: https://api.example'
       ])
       expect(
-         rich.submessages.every(
+         richResponse.submessages.every(
             (sub: any) =>
                sub.messageType === proto.AIRichResponseSubMessageType.AI_RICH_RESPONSE_TEXT
          )
       ).toBe(true)
+      const unified = JSON.parse(
+         Buffer.from(richResponse.unifiedResponse.data).toString('utf-8')
+      )
+      expect(unified.response_id).toBeTruthy()
+      expect(unified.sections).toHaveLength(4)
+      expect(message.messageContextInfo.botMetadata.messageDisclaimerText).toBe('Header')
+      expect(message.messageContextInfo.messageSecret).toBeInstanceOf(Uint8Array)
    })
 
    it('omits the mentions context when none are given', async () => {
       const { sock, relayed } = fakeSocket()
       await sendMetaMsg(sock, JID, [{ text: 'Hello' }])
-      expect(relayed[0]!.message.richResponseMessage.contextInfo).toBeUndefined()
+      const context = rich(relayed).contextInfo
+      expect(context.mentionedJid).toBeUndefined()
+      expect(context.isForwarded).toBe(true)
+      expect(context.forwardedAiBotMessageInfo).toEqual({ botJid: '0@bot' })
    })
 
    it('maps posts to inline images with metadata', async () => {
